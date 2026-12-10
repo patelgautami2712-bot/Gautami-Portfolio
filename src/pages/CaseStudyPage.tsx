@@ -1,0 +1,876 @@
+import { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowUpRight, Expand } from 'lucide-react';
+import {
+  CIFER_CASE_STUDY,
+  EASEBUS_CASE_STUDY,
+  KURO_CASE_STUDY,
+  PROJECTS,
+  type ProjectSummary,
+  type RoutePath,
+} from '../data/portfolio';
+import { ResilientImage } from '../components/ResilientImage';
+import { Lightbox, type LightboxMedia } from '../components/Lightbox';
+
+interface CaseStudyPageProps {
+  projectId: ProjectSummary['id'];
+  onNavigate: (path: RoutePath) => void;
+}
+
+const SECTIONS = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'problem', label: 'Problem' },
+  { id: 'research', label: 'Research' },
+  { id: 'approach', label: 'Approach' },
+  { id: 'outcome', label: 'Outcome' },
+  { id: 'reflection', label: 'Reflection' },
+] as const;
+
+export function CaseStudyPage({ projectId, onNavigate }: CaseStudyPageProps) {
+  const project = PROJECTS.find((p) => p.id === projectId) ?? PROJECTS[0];
+  const otherProjects = PROJECTS.filter((p) => p.id !== project.id);
+  const [activeSection, setActiveSection] = useState<string>('overview');
+  const [lightboxMedia, setLightboxMedia] = useState<LightboxMedia | null>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: '-25% 0px -60% 0px', threshold: 0.05 },
+    );
+
+    for (const s of SECTIONS) {
+      const el = document.getElementById(s.id);
+      if (el) observer.observe(el);
+    }
+
+    return () => observer.disconnect();
+  }, [projectId]);
+
+  const scrollToSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const openMedia = (src: string, alt: string, title?: string) => {
+    setLightboxMedia({ src, alt, title });
+  };
+
+  return (
+    <main className="mx-auto max-w-[1280px] px-5 pt-8 pb-8 sm:px-8 sm:pt-12 lg:px-12">
+      {/* Top breadcrumb + mobile section strip */}
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#E8EAED] pb-4">
+        <button
+          type="button"
+          onClick={() => onNavigate('/')}
+          className="inline-flex min-h-[40px] items-center gap-2 text-[14px] font-medium text-[#5B5F63] transition-colors hover:text-[#04111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4513EB]"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>Projects</span>
+        </button>
+
+        <nav
+          aria-label="Case study sections"
+          className="flex flex-wrap items-center gap-1 lg:hidden"
+        >
+          {SECTIONS.map((sec) => (
+            <button
+              key={sec.id}
+              type="button"
+              onClick={() => scrollToSection(sec.id)}
+              className={`rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
+                activeSection === sec.id
+                  ? 'bg-[#04111F] text-white'
+                  : 'text-[#5B5F63] hover:bg-[#F0F1F3] hover:text-[#04111F]'
+              }`}
+            >
+              {sec.label}
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      {/* Case Study Header */}
+      <header className="max-w-4xl">
+        <div className="flex items-center gap-2 text-[14px] font-medium text-[#717880] tabular-nums">
+          <span>{project.client}</span>
+          <span aria-hidden="true">·</span>
+          <span>{project.year}</span>
+        </div>
+
+        <h1 className="mt-3 font-display text-[32px] font-semibold leading-[1.15] tracking-tight text-[#04111F] sm:text-[44px] [text-wrap:balance]">
+          {project.title}
+        </h1>
+
+        <p className="mt-4 max-w-[65ch] text-[16px] leading-[1.6] text-[#5B5F63] sm:text-[18px]">
+          {project.summary}
+        </p>
+      </header>
+
+      {/* Hero Visual */}
+      <div className="mt-8 overflow-hidden rounded-[20px] border border-[#E8EAED] bg-white">
+        <button
+          type="button"
+          onClick={() => openMedia(project.image, project.imageAlt, project.title)}
+          className="group relative block w-full cursor-zoom-in"
+          aria-label={`Inspect ${project.title} showcase image`}
+        >
+          <div className="aspect-[16/10] w-full overflow-hidden bg-[#F0F1F3]">
+            <ResilientImage
+              src={project.image}
+              alt={project.imageAlt}
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.01]"
+            />
+          </div>
+          <span
+            aria-hidden="true"
+            className="absolute right-4 bottom-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#04111F] opacity-0 shadow-sm transition-opacity group-hover:opacity-100"
+          >
+            <Expand className="h-4 w-4" />
+          </span>
+        </button>
+
+        {/* 4-column Metadata Bar */}
+        <dl className="grid grid-cols-2 gap-6 border-t border-[#E8EAED] bg-[#FAFAFA] px-6 py-5 sm:grid-cols-4 sm:px-8">
+          <div>
+            <dt className="text-[12px] font-medium text-[#717880]">Role</dt>
+            <dd className="mt-1 text-[14px] font-semibold text-[#04111F]">{project.role}</dd>
+          </div>
+          <div>
+            <dt className="text-[12px] font-medium text-[#717880]">Timeline</dt>
+            <dd className="mt-1 text-[14px] font-semibold text-[#04111F] tabular-nums">
+              {project.timeline}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[12px] font-medium text-[#717880]">Team</dt>
+            <dd className="mt-1 text-[14px] font-semibold text-[#04111F]">{project.team}</dd>
+          </div>
+          <div>
+            <dt className="text-[12px] font-medium text-[#717880]">Platform</dt>
+            <dd className="mt-1 text-[14px] font-semibold text-[#04111F]">{project.platform}</dd>
+          </div>
+        </dl>
+      </div>
+
+      {/* Main Content + Sticky Desktop Sidebar */}
+      <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-12">
+        <aside className="hidden lg:col-span-3 lg:block">
+          <nav
+            aria-label="Case study table of contents"
+            className="sticky top-24 flex flex-col gap-1 border-r border-[#E8EAED] pr-6"
+          >
+            <p className="mb-2 text-[12px] font-semibold text-[#717880]">Section</p>
+            {SECTIONS.map((sec, idx) => {
+              const isActive = activeSection === sec.id;
+              return (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => scrollToSection(sec.id)}
+                  className={`flex min-h-[38px] items-center justify-between rounded-lg px-3 py-2 text-left text-[14px] font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4513EB] ${
+                    isActive
+                      ? 'bg-[#F0F1F3] text-[#04111F]'
+                      : 'text-[#717880] hover:bg-[#F0F1F3]/60 hover:text-[#04111F]'
+                  }`}
+                >
+                  <span>{sec.label}</span>
+                  <span className="text-[12px] tabular-nums opacity-70">
+                    0{idx + 1}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+        </aside>
+
+        <div className="flex flex-col gap-16 lg:col-span-9">
+          {projectId === 'kuro' && <KuroBody onOpenMedia={openMedia} />}
+          {projectId === 'easebus' && <EaseBusBody onOpenMedia={openMedia} />}
+          {projectId === 'cifer' && <CiferBody onOpenMedia={openMedia} />}
+        </div>
+      </div>
+
+      {/* Explore More */}
+      <section className="mt-20 border-t border-[#E8EAED] pt-12">
+        <h2 className="font-display text-[22px] font-semibold tracking-tight text-[#04111F] sm:text-[24px]">
+          Explore more
+        </h2>
+
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
+          {otherProjects.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onNavigate(item.slug)}
+              className="group flex flex-col overflow-hidden rounded-[20px] border border-[#E8EAED] bg-white text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D4D4D4] hover:shadow-[0_10px_26px_rgba(4,17,31,0.06)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4513EB]"
+            >
+              <div className="aspect-[16/10] w-full overflow-hidden bg-[#F0F1F3]">
+                <ResilientImage
+                  src={item.image}
+                  alt={item.imageAlt}
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+              </div>
+              <div className="flex flex-1 items-center justify-between gap-4 p-6">
+                <div>
+                  <p className="text-[13px] font-medium text-[#717880] tabular-nums">
+                    {item.client} · {item.year}
+                  </p>
+                  <h3 className="mt-1.5 font-display text-[19px] font-semibold leading-[1.3] text-[#04111F] transition-colors group-hover:text-[#4513EB]">
+                    {item.title}
+                  </h3>
+                </div>
+                <ArrowUpRight
+                  className="h-5 w-5 shrink-0 text-[#717880] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#4513EB]"
+                  aria-hidden="true"
+                />
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <Lightbox media={lightboxMedia} onClose={() => setLightboxMedia(null)} />
+    </main>
+  );
+}
+
+interface MediaTriggerProps {
+  src: string;
+  alt: string;
+  caption?: string;
+  onOpen: (src: string, alt: string, title?: string) => void;
+}
+
+function MediaFigure({ src, alt, caption, onOpen }: MediaTriggerProps) {
+  return (
+    <figure className="overflow-hidden rounded-[16px] border border-[#E8EAED] bg-white">
+      <button
+        type="button"
+        onClick={() => onOpen(src, alt, caption || alt)}
+        className="group relative block w-full cursor-zoom-in bg-[#FAFAFA] p-3 sm:p-4"
+        aria-label={`Zoom in on ${caption || alt}`}
+      >
+        <ResilientImage
+          src={src}
+          alt={alt}
+          loading="lazy"
+          className="mx-auto max-h-[560px] w-full rounded-xl object-contain"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute right-5 bottom-5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#04111F] opacity-0 shadow-sm transition-opacity group-hover:opacity-100"
+        >
+          <Expand className="h-4 w-4" />
+        </span>
+      </button>
+      {caption && (
+        <figcaption className="border-t border-[#E8EAED] px-5 py-3 text-[13px] font-medium text-[#5B5F63]">
+          {caption}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
+/* ==================== KURO ==================== */
+function KuroBody({
+  onOpenMedia,
+}: {
+  onOpenMedia: (src: string, alt: string, title?: string) => void;
+}) {
+  const data = KURO_CASE_STUDY;
+
+  return (
+    <>
+      <section id="overview" className="scroll-mt-24">
+        <p className="text-[13px] font-semibold text-[#4513EB]">01 · Overview</p>
+        <h2 className="mt-2 font-display text-[26px] font-semibold tracking-tight text-[#04111F] sm:text-[30px]">
+          {data.overview.heading}
+        </h2>
+        <p className="mt-4 max-w-[68ch] text-[16px] leading-[1.7] text-[#3B4248]">
+          {data.overview.body}
+        </p>
+      </section>
+
+      <section id="problem" className="scroll-mt-24 border-t border-[#E8EAED] pt-12">
+        <p className="text-[13px] font-semibold text-[#4513EB]">02 · Problem</p>
+        <h2 className="mt-2 font-display text-[26px] font-semibold tracking-tight text-[#04111F] sm:text-[30px]">
+          {data.problem.heading}
+        </h2>
+        <p className="mt-4 max-w-[68ch] text-[16px] leading-[1.7] text-[#3B4248]">
+          {data.problem.body}
+        </p>
+
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {data.problem.pillars.map((pillar) => (
+            <div
+              key={pillar.title}
+              className="rounded-2xl border border-[#E8EAED] bg-white p-5"
+            >
+              <h3 className="font-display text-[17px] font-semibold text-[#04111F]">
+                {pillar.title}
+              </h3>
+              <p className="mt-2 text-[14px] leading-[1.6] text-[#5B5F63]">
+                {pillar.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="research" className="scroll-mt-24 border-t border-[#E8EAED] pt-12">
+        <p className="text-[13px] font-semibold text-[#4513EB]">03 · Research</p>
+        <h2 className="mt-2 font-display text-[26px] font-semibold tracking-tight text-[#04111F] sm:text-[30px]">
+          {data.research.heading}
+        </h2>
+
+        <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2">
+          {data.research.cards.map((card) => (
+            <div
+              key={card.number}
+              className="rounded-2xl border border-[#E8EAED] bg-white p-6"
+            >
+              <h3 className="font-display text-[18px] font-semibold text-[#04111F]">
+                {card.number}. {card.title}
+              </h3>
+              <p className="mt-3 text-[15px] leading-[1.65] text-[#5B5F63]">{card.body}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6 rounded-2xl border border-[#E8EAED] bg-[#F0F1F3]/70 p-6">
+          <p className="text-[13px] font-semibold text-[#04111F]">Key Insight</p>
+          <p className="mt-2 text-[16px] leading-[1.65] text-[#04111F]">
+            {data.research.keyInsight}
+          </p>
+        </div>
+      </section>
+
+      <section id="approach" className="scroll-mt-24 border-t border-[#E8EAED] pt-12">
+        <p className="text-[13px] font-semibold text-[#4513EB]">04 · Approach</p>
+        <h2 className="mt-2 font-display text-[26px] font-semibold tracking-tight text-[#04111F] sm:text-[30px]">
+          {data.approach.heading}
+        </h2>
+
+        {/* Information Architecture */}
+        <div className="mt-8">
+          <h3 className="font-display text-[20px] font-semibold text-[#04111F]">
+            Information Architecture — Organising the experience
+          </h3>
+          <p className="mt-2 max-w-[68ch] text-[15px] leading-[1.65] text-[#5B5F63]">
+            {data.approach.iaIntro}
+          </p>
+          <div className="mt-5 grid grid-cols-1 gap-5">
+            {data.approach.iaDiagrams.map((ia) => (
+              <MediaFigure
+                key={ia.label}
+                src={ia.image}
+                alt={ia.label}
+                caption={ia.label}
+                onOpen={onOpenMedia}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* User Journey */}
+        <div className="mt-12">
+          <h3 className="font-display text-[20px] font-semibold text-[#04111F]">
+            User Journey
+          </h3>
+          <p className="mt-2 max-w-[68ch] text-[15px] leading-[1.65] text-[#5B5F63]">
+            {data.approach.userJourneyIntro}
+          </p>
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {data.approach.journeyStages.map((step, i) => (
+              <div
+                key={step.stage}
+                className="flex flex-col justify-between rounded-2xl border border-[#E8EAED] bg-white p-4"
+              >
+                <div>
+                  <span className="text-[12px] font-semibold text-[#4513EB] tabular-nums">
+                    0{i + 1}
+                  </span>
+                  <h4 className="mt-1 font-display text-[16px] font-semibold text-[#04111F]">
+                    {step.stage}
+                  </h4>
+                </div>
+                <p className="mt-3 text-[13px] leading-[1.5] text-[#5B5F63]">
+                  {step.touchpoints}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Wireframes */}
+        <div className="mt-12">
+          <h3 className="font-display text-[20px] font-semibold text-[#04111F]">
+            Wireframes — Testing before styling
+          </h3>
+          <p className="mt-2 max-w-[68ch] text-[15px] leading-[1.65] text-[#5B5F63]">
+            {data.approach.wireframesIntro}
+          </p>
+          <div className="mt-5">
+            <MediaFigure
+              src={data.approach.wireframesImage}
+              alt="KURO Wireframes exploring hierarchy and content flow"
+              caption="Wireframes"
+              onOpen={onOpenMedia}
+            />
+          </div>
+        </div>
+
+        {/* Design Systems */}
+        <div className="mt-12">
+          <h3 className="font-display text-[20px] font-semibold text-[#04111F]">
+            Design Systems
+          </h3>
+          <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+            {data.approach.designSystem.map((ds) => (
+              <MediaFigure
+                key={ds.label}
+                src={ds.image}
+                alt={`KURO ${ds.label}`}
+                caption={ds.label}
+                onOpen={onOpenMedia}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="outcome" className="scroll-mt-24 border-t border-[#E8EAED] pt-12">
+        <p className="text-[13px] font-semibold text-[#4513EB]">05 · Outcome</p>
+        <h2 className="mt-2 font-display text-[26px] font-semibold tracking-tight text-[#04111F] sm:text-[30px]">
+          {data.outcome.heading}
+        </h2>
+        <p className="mt-4 max-w-[68ch] text-[16px] leading-[1.7] text-[#3B4248]">
+          {data.outcome.body}
+        </p>
+
+        <div className="mt-6 grid grid-cols-1 gap-5">
+          {data.outcome.images.map((img) => (
+            <MediaFigure
+              key={img.src}
+              src={img.src}
+              alt={img.alt}
+              onOpen={onOpenMedia}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section id="reflection" className="scroll-mt-24 border-t border-[#E8EAED] pt-12">
+        <p className="text-[13px] font-semibold text-[#4513EB]">06 · Reflection</p>
+        <h2 className="mt-2 font-display text-[26px] font-semibold tracking-tight text-[#04111F] sm:text-[30px]">
+          {data.reflection.heading}
+        </h2>
+        <p className="mt-4 max-w-[68ch] text-[16px] leading-[1.7] text-[#3B4248]">
+          {data.reflection.body}
+        </p>
+        <div className="mt-6 rounded-2xl border border-[#E8EAED] bg-[#F0F1F3]/70 p-6">
+          <p className="text-[13px] font-semibold text-[#04111F]">Key takeaway</p>
+          <p className="mt-1.5 text-[16px] font-medium text-[#04111F]">
+            {data.reflection.takeaway}
+          </p>
+        </div>
+      </section>
+    </>
+  );
+}
+
+/* ==================== EASEBUS ==================== */
+function EaseBusBody({
+  onOpenMedia,
+}: {
+  onOpenMedia: (src: string, alt: string, title?: string) => void;
+}) {
+  const data = EASEBUS_CASE_STUDY;
+
+  return (
+    <>
+      <section id="overview" className="scroll-mt-24">
+        <p className="text-[13px] font-semibold text-[#4513EB]">01 · Overview</p>
+        <h2 className="mt-2 font-display text-[26px] font-semibold tracking-tight text-[#04111F] sm:text-[30px]">
+          {data.overview.heading}
+        </h2>
+        <div className="mt-4 flex flex-col gap-4">
+          {data.overview.paragraphs.map((p) => (
+            <p key={p} className="max-w-[68ch] text-[16px] leading-[1.7] text-[#3B4248]">
+              {p}
+            </p>
+          ))}
+        </div>
+      </section>
+
+      <section id="problem" className="scroll-mt-24 border-t border-[#E8EAED] pt-12">
+        <p className="text-[13px] font-semibold text-[#4513EB]">02 · Problem</p>
+        <h2 className="mt-2 font-display text-[26px] font-semibold tracking-tight text-[#04111F] sm:text-[30px]">
+          {data.problem.heading}
+        </h2>
+        <p className="mt-4 max-w-[68ch] text-[16px] leading-[1.7] text-[#3B4248]">
+          {data.problem.body}
+        </p>
+
+        <div className="mt-6">
+          <MediaFigure
+            src={data.problem.processDiagram}
+            alt="EaseBus Design process diagram"
+            caption="Design process"
+            onOpen={onOpenMedia}
+          />
+        </div>
+
+        <h3 className="mt-10 font-display text-[19px] font-semibold text-[#04111F]">
+          Key Challenges
+        </h3>
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {data.problem.challenges.map((ch) => (
+            <div
+              key={ch.title}
+              className="rounded-2xl border border-[#E8EAED] bg-white p-5"
+            >
+              <h4 className="font-display text-[17px] font-semibold text-[#04111F]">
+                {ch.title}
+              </h4>
+              <p className="mt-2 text-[14px] leading-[1.6] text-[#5B5F63]">
+                {ch.description}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6 rounded-2xl border border-[#E8EAED] bg-[#F0F1F3]/70 p-6">
+          <p className="text-[13px] font-semibold text-[#04111F]">Design Question</p>
+          <p className="mt-1.5 font-display text-[18px] font-medium leading-[1.45] text-[#04111F]">
+            {data.problem.designQuestion}
+          </p>
+        </div>
+      </section>
+
+      <section id="research" className="scroll-mt-24 border-t border-[#E8EAED] pt-12">
+        <p className="text-[13px] font-semibold text-[#4513EB]">03 · Research</p>
+        <h2 className="mt-2 font-display text-[26px] font-semibold tracking-tight text-[#04111F] sm:text-[30px]">
+          {data.research.heading}
+        </h2>
+
+        <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+          <MediaFigure
+            src={data.research.quantitativeDiagram}
+            alt="EaseBus Primary Quantitative Research"
+            caption="Primary Research · Quantitative Research"
+            onOpen={onOpenMedia}
+          />
+          <MediaFigure
+            src={data.research.qualitativeDiagram}
+            alt="EaseBus Primary Qualitative Research"
+            caption="Primary Research · Qualitative Research"
+            onOpen={onOpenMedia}
+          />
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-12">
+          <div className="rounded-2xl border border-[#E8EAED] bg-[#04111F] p-6 text-white md:col-span-5">
+            <p className="text-[13px] font-medium text-white/70">Key Insight</p>
+            <p className="mt-2 font-display text-[20px] font-semibold leading-[1.35]">
+              {data.research.keyInsight}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-[#E8EAED] bg-white p-6 md:col-span-7">
+            <p className="text-[13px] font-semibold text-[#04111F]">What I Found</p>
+            <p className="mt-2 text-[15px] leading-[1.65] text-[#5B5F63]">
+              {data.research.whatIFound}
+            </p>
+            <a
+              href={data.research.detailedResearchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#4513EB] hover:underline"
+            >
+              <span>View Detailed Research</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section id="approach" className="scroll-mt-24 border-t border-[#E8EAED] pt-12">
+        <p className="text-[13px] font-semibold text-[#4513EB]">04 · Approach</p>
+        <h2 className="mt-2 font-display text-[26px] font-semibold tracking-tight text-[#04111F] sm:text-[30px]">
+          {data.approach.heading}
+        </h2>
+
+        <h3 className="mt-8 font-display text-[19px] font-semibold text-[#04111F]">
+          Design Principles
+        </h3>
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {data.approach.principles.map((p) => (
+            <div
+              key={p.number}
+              className="rounded-2xl border border-[#E8EAED] bg-white p-5"
+            >
+              <span className="text-[12px] font-semibold text-[#4513EB] tabular-nums">
+                {p.number}
+              </span>
+              <h4 className="mt-1.5 font-display text-[17px] font-semibold text-[#04111F]">
+                {p.title}
+              </h4>
+              <p className="mt-2 text-[14px] leading-[1.55] text-[#5B5F63]">
+                {p.description}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-8 grid grid-cols-1 gap-6">
+          <MediaFigure
+            src={data.approach.iaImage}
+            alt="EaseBus Information Architecture"
+            caption="Information Architecture"
+            onOpen={onOpenMedia}
+          />
+          <MediaFigure
+            src={data.approach.wireframesImage}
+            alt="EaseBus Wireframes and Explorations"
+            caption="Wireframes & Explorations"
+            onOpen={onOpenMedia}
+          />
+          <MediaFigure
+            src={data.approach.designSystemImage}
+            alt="EaseBus Design System"
+            caption="Design system"
+            onOpen={onOpenMedia}
+          />
+        </div>
+      </section>
+
+      <section id="outcome" className="scroll-mt-24 border-t border-[#E8EAED] pt-12">
+        <p className="text-[13px] font-semibold text-[#4513EB]">05 · Outcome</p>
+        <h2 className="mt-2 font-display text-[26px] font-semibold tracking-tight text-[#04111F] sm:text-[30px]">
+          {data.outcome.heading}
+        </h2>
+        <p className="mt-4 max-w-[68ch] text-[16px] leading-[1.7] text-[#3B4248]">
+          {data.outcome.intro}
+        </p>
+
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {data.outcome.highlights.map((h) => (
+            <div
+              key={h.title}
+              className="rounded-2xl border border-[#E8EAED] bg-white p-5"
+            >
+              <h3 className="font-display text-[17px] font-semibold text-[#04111F]">
+                {h.title}
+              </h3>
+              <p className="mt-1.5 text-[14px] leading-[1.6] text-[#5B5F63]">
+                {h.description}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6">
+          <MediaFigure
+            src={data.outcome.finalImage}
+            alt="EaseBus final kiosk interface outcomes"
+            onOpen={onOpenMedia}
+          />
+        </div>
+      </section>
+
+      <section id="reflection" className="scroll-mt-24 border-t border-[#E8EAED] pt-12">
+        <p className="text-[13px] font-semibold text-[#4513EB]">06 · Reflection</p>
+        <h2 className="mt-2 font-display text-[26px] font-semibold tracking-tight text-[#04111F] sm:text-[30px]">
+          {data.reflection.heading}
+        </h2>
+        <p className="mt-4 max-w-[68ch] text-[16px] leading-[1.7] text-[#3B4248]">
+          {data.reflection.body}
+        </p>
+      </section>
+    </>
+  );
+}
+
+/* ==================== CIFER ==================== */
+function CiferBody({
+  onOpenMedia,
+}: {
+  onOpenMedia: (src: string, alt: string, title?: string) => void;
+}) {
+  const data = CIFER_CASE_STUDY;
+
+  return (
+    <>
+      <section id="overview" className="scroll-mt-24">
+        <p className="text-[13px] font-semibold text-[#4513EB]">01 · Overview</p>
+        <h2 className="mt-2 font-display text-[26px] font-semibold tracking-tight text-[#04111F] sm:text-[30px]">
+          {data.overview.heading}
+        </h2>
+        <p className="mt-4 max-w-[68ch] text-[16px] leading-[1.7] text-[#3B4248]">
+          {data.overview.body}
+        </p>
+      </section>
+
+      <section id="problem" className="scroll-mt-24 border-t border-[#E8EAED] pt-12">
+        <p className="text-[13px] font-semibold text-[#4513EB]">02 · Problem</p>
+        <h2 className="mt-2 font-display text-[26px] font-semibold tracking-tight text-[#04111F] sm:text-[30px]">
+          {data.problem.heading}
+        </h2>
+        <p className="mt-4 max-w-[68ch] text-[16px] leading-[1.7] text-[#3B4248]">
+          {data.problem.body}
+        </p>
+
+        <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {data.problem.pillars.map((pillar) => (
+            <div
+              key={pillar.title}
+              className="rounded-2xl border border-[#E8EAED] bg-white p-5"
+            >
+              <h3 className="font-display text-[17px] font-semibold text-[#04111F]">
+                {pillar.title}
+              </h3>
+              <p className="mt-2 text-[14px] leading-[1.6] text-[#5B5F63]">
+                {pillar.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="research" className="scroll-mt-24 border-t border-[#E8EAED] pt-12">
+        <p className="text-[13px] font-semibold text-[#4513EB]">03 · Research</p>
+        <h2 className="mt-2 font-display text-[26px] font-semibold tracking-tight text-[#04111F] sm:text-[30px]">
+          {data.research.heading}
+        </h2>
+
+        <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className="rounded-2xl border border-[#E8EAED] bg-white p-6">
+            <h3 className="font-display text-[18px] font-semibold text-[#04111F]">
+              Primary Research
+            </h3>
+            <ul className="mt-3 space-y-2.5 text-[15px] leading-[1.6] text-[#5B5F63]">
+              {data.research.primaryPoints.map((pt) => (
+                <li key={pt}>· {pt}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="rounded-2xl border border-[#E8EAED] bg-white p-6">
+            <h3 className="font-display text-[18px] font-semibold text-[#04111F]">
+              Secondary Research
+            </h3>
+            <ul className="mt-3 space-y-2.5 text-[15px] leading-[1.6] text-[#5B5F63]">
+              {data.research.secondaryPoints.map((pt) => (
+                <li key={pt}>· {pt}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-6 rounded-2xl border border-[#E8EAED] bg-white p-6">
+          <h3 className="font-display text-[18px] font-semibold text-[#04111F]">
+            Key Research Themes
+          </h3>
+          <ul className="mt-3 grid grid-cols-1 gap-2.5 text-[15px] leading-[1.6] text-[#5B5F63] sm:grid-cols-2">
+            {data.research.themes.map((theme) => (
+              <li key={theme}>· {theme}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-6 rounded-2xl border border-[#E8EAED] bg-[#F0F1F3]/70 p-6">
+          <p className="text-[13px] font-semibold text-[#04111F]">Research Takeaway</p>
+          <p className="mt-2 text-[16px] leading-[1.65] text-[#04111F]">
+            {data.research.takeaway}
+          </p>
+          <a
+            href={data.research.detailedResearchUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#4513EB] hover:underline"
+          >
+            <span>View Detailed Research</span>
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
+      </section>
+
+      <section id="approach" className="scroll-mt-24 border-t border-[#E8EAED] pt-12">
+        <p className="text-[13px] font-semibold text-[#4513EB]">04 · Approach</p>
+        <h2 className="mt-2 font-display text-[26px] font-semibold tracking-tight text-[#04111F] sm:text-[30px]">
+          {data.approach.heading}
+        </h2>
+
+        <div className="mt-7 grid grid-cols-1 gap-6">
+          <MediaFigure
+            src={data.approach.iaImage}
+            alt="CIFER Information Architecture"
+            caption="Information Architecture"
+            onOpen={onOpenMedia}
+          />
+          <MediaFigure
+            src={data.approach.wireframesImage}
+            alt="CIFER Wireframes"
+            caption="Wireframes"
+            onOpen={onOpenMedia}
+          />
+          <MediaFigure
+            src={data.approach.designSystemImage}
+            alt="CIFER Design System"
+            caption="Design System"
+            onOpen={onOpenMedia}
+          />
+        </div>
+      </section>
+
+      <section id="outcome" className="scroll-mt-24 border-t border-[#E8EAED] pt-12">
+        <p className="text-[13px] font-semibold text-[#4513EB]">05 · Outcome</p>
+        <h2 className="mt-2 font-display text-[26px] font-semibold tracking-tight text-[#04111F] sm:text-[30px]">
+          {data.outcome.heading}
+        </h2>
+
+        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {data.outcome.features.map((feat, idx) => (
+            <div
+              key={feat}
+              className="rounded-2xl border border-[#E8EAED] bg-white p-5"
+            >
+              <span className="text-[12px] font-semibold text-[#4513EB] tabular-nums">
+                0{idx + 1}
+              </span>
+              <p className="mt-1.5 text-[15px] font-medium text-[#04111F]">{feat}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6">
+          <MediaFigure
+            src={data.outcome.finalImage}
+            alt="CIFER final personal finance dashboard screens"
+            onOpen={onOpenMedia}
+          />
+        </div>
+      </section>
+
+      <section id="reflection" className="scroll-mt-24 border-t border-[#E8EAED] pt-12">
+        <p className="text-[13px] font-semibold text-[#4513EB]">06 · Reflection</p>
+        <h2 className="mt-2 font-display text-[26px] font-semibold tracking-tight text-[#04111F] sm:text-[30px]">
+          {data.reflection.heading}
+        </h2>
+        <p className="mt-4 max-w-[68ch] text-[16px] leading-[1.7] text-[#3B4248]">
+          {data.reflection.body}
+        </p>
+      </section>
+    </>
+  );
+}
