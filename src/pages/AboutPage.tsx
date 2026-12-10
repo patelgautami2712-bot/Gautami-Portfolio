@@ -8,7 +8,7 @@ interface AboutPageProps {
 
 export function AboutPage({ onContactClick }: AboutPageProps) {
   return (
-    <main className="mx-auto max-w-[1280px] px-5 pb-8 sm:px-8 lg:px-12">
+    <main className="mx-auto max-w-[1280px] px-5 pt-10 pb-8 sm:px-8 sm:pt-12 lg:px-12 lg:pt-14">
       {/* Intro Split */}
       <section className="grid grid-cols-1 items-stretch gap-8 rounded-[20px] border border-[#E8EAED] bg-white p-6 sm:p-8 lg:grid-cols-12 lg:gap-12 lg:p-10">
         <div className="lg:col-span-5">
@@ -24,9 +24,9 @@ export function AboutPage({ onContactClick }: AboutPageProps) {
 
         <div className="flex flex-col justify-between lg:col-span-7">
           <div>
-            <h2 className="font-display text-[30px] font-semibold tracking-tight text-[#04111F] sm:text-[36px]">
+            <h1 className="font-display text-[30px] font-semibold tracking-tight text-[#04111F] sm:text-[36px]">
               {ABOUT_COPY.greeting}
-            </h2>
+            </h1>
             <p className="mt-2 font-display text-[20px] font-medium leading-[1.35] text-[#04111F] sm:text-[22px]">
               {ABOUT_COPY.subtitle}
             </p>

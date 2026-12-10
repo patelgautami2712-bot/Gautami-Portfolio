@@ -53,8 +53,6 @@ export default function App() {
     }
   }, []);
 
-  const isCaseStudy = currentPath.startsWith('/case-studies/');
-
   return (
     <div className="min-h-screen bg-[#FAFAFA] text-[#04111F]">
       <Navbar
@@ -63,7 +61,7 @@ export default function App() {
         onContactClick={scrollToContact}
       />
 
-      {!isCaseStudy && (
+      {currentPath === '/' && (
         <Hero onNavigate={navigate} onContactClick={scrollToContact} />
       )}
 

@@ -33,12 +33,12 @@ export function ExperimentsPage() {
       : null;
 
   return (
-    <main className="mx-auto max-w-[1280px] px-5 pb-8 sm:px-8 lg:px-12">
+    <main className="mx-auto max-w-[1280px] px-5 pt-10 pb-8 sm:px-8 sm:pt-12 lg:px-12 lg:pt-14">
       <div className="mb-8 flex flex-col justify-between gap-4 border-b border-[#E8EAED] pb-6 sm:flex-row sm:items-end">
         <div>
-          <h2 className="font-display text-[24px] font-semibold tracking-tight text-[#04111F] sm:text-[28px]">
+          <h1 className="font-display text-[28px] font-semibold tracking-tight text-[#04111F] sm:text-[34px]">
             Visual Experiments
-          </h2>
+          </h1>
           <p className="mt-1 text-[15px] text-[#5B5F63]">
             Posters, photography, tactile craft, and graphic explorations.
           </p>

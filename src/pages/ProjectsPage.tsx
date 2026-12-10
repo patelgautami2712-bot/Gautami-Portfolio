@@ -12,7 +12,7 @@ export function ProjectsPage({ onNavigate }: ProjectsPageProps) {
   return (
     <main className="mx-auto max-w-[1280px] px-5 pb-8 sm:px-8 lg:px-12">
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
-        {/* Featured Case Study (KURO) */}
+        {/* Featured Case Study */}
         <article className="md:col-span-2">
           <button
             type="button"
@@ -59,7 +59,7 @@ export function ProjectsPage({ onNavigate }: ProjectsPageProps) {
           </button>
         </article>
 
-        {/* Secondary Case Studies (EaseBus & Cifer) */}
+        {/* Secondary Case Studies */}
         {secondary.map((project) => (
           <article key={project.id} className="flex">
             <button
