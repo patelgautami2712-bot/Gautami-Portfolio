@@ -186,12 +186,53 @@ export const EXPERIENCES: ExperienceItem[] = [
   },
 ];
 
+export interface AboutSlide {
+  id: string;
+  image: string;
+  alt: string;
+  caption: string;
+  objectPosition: string;
+}
+
+export const ABOUT_SLIDES: AboutSlide[] = [
+  {
+    id: 'this-is-me',
+    image: '/assets/xboRebVEijNoDzQFqtKRq6Oeus.jpeg',
+    alt: 'Gautami Patel sitting outdoors smiling in a patterned blue jacket',
+    caption: 'This is me',
+    objectPosition: 'object-[50%_38%]',
+  },
+  {
+    id: 'i-love-dino',
+    image: '/assets/9kLH15E9poB8oMNHwNpaGUVC7U.jpeg',
+    alt: 'Gautami Patel smiling outdoors with dinosaur sculptures behind her',
+    caption: 'i love dino',
+    objectPosition: 'object-[50%_35%]',
+  },
+  {
+    id: 'through-my-lens',
+    image: '/assets/0szoH52PvaOwinIXnnjjWi4ZT4.jpeg',
+    alt: 'Gautami Patel taking a photograph with a Nikon camera in front of embroidered textiles',
+    caption: 'through my lens',
+    objectPosition: 'object-[50%_38%]',
+  },
+  {
+    id: 'when-things-get-chaotic',
+    image: '/assets/yw9uJXeyaoYlqVrJyABsxQuy4.jpeg',
+    alt: 'Gautami Patel shaping clay on a pottery wheel',
+    caption: 'when things get chaotic',
+    objectPosition: 'object-[50%_45%]',
+  },
+];
+
 export const ABOUT_COPY = {
-  greeting: 'Hi!',
-  subtitle: 'A little beyond my design practice.',
-  intro: 'The interests and experiences that shape my perspective.',
-  rawr: 'RAWRRRRR!',
-  bio: "Part-time dinosaur enthusiast, full-time curiosity chaser. Usually found clicking abstract and architectural photographs, hunting for unusual angles, shapes, and details. From pottery, Rogan art, Kathak, and Dabu printing to wood and stone sculpting, I love getting my hands dirty trying different art forms and discovering new ways to make things. Basically, if it’s interesting, a little weird, or has anything to do with dinosaurs, you have my attention.",
+  heading: 'Hi! A little beyond my design practice.',
+  subtitle: 'The interests and experiences that shape my perspective.',
+  paragraphs: [
+    'RAWRRRRR! Part-time dinosaur enthusiast, full-time curiosity chaser. Usually found clicking abstract and architectural photographs, hunting for unusual angles, shapes, and details.',
+    'From pottery, Rogan art, Kathak, and Dabu printing to wood and stone sculpting, I love getting my hands dirty trying different art forms and discovering new ways to make things.',
+    'Basically, if it’s interesting, a little weird, or has anything to do with dinosaurs, you have my attention.',
+  ],
 };
 
 export const KURO_CASE_STUDY = {
