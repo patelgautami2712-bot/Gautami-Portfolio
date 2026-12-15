@@ -1,0 +1,1796 @@
+import * as React from "react"
+import { createPortal } from "react-dom"
+import {
+    addPropertyControls,
+    ControlType,
+    RenderTarget,
+    useIsStaticRenderer,
+} from "framer"
+import type { PropertyControls } from "framer"
+
+/** StyledFrame Project Showcase 1.0.0 — original creator source. */
+export type Device = "desktop" | "tablet" | "mobile"
+type MediaKind = "hero" | "full"
+type ViewportMode = "fit" | "crop" | "scroll"
+type ImageValue = {
+    src: string
+    srcSet?: string
+    alt?: string
+    width?: number
+    height?: number
+}
+type Media = ImageValue | string | null
+export interface ProjectShowcaseProps {
+    title?: string
+    category?: string
+    projectLink?: string
+    linkLabel?: string
+    desktopImage?: Media
+    tabletImage?: Media
+    mobileImage?: Media
+    desktopFullImage?: Media
+    tabletFullImage?: Media
+    mobileFullImage?: Media
+    desktopViewportHeight?: string
+    tabletViewportHeight?: string
+    mobileViewportHeight?: string
+    initialDevice?: Device | "auto"
+    showSample?: boolean
+    layout?: Partial<typeof layoutDefaults>
+    background?: Partial<typeof backgroundDefaults>
+    frame?: Partial<typeof frameDefaults>
+    navigation?: Partial<typeof navigationDefaults>
+    viewer?: Partial<typeof viewerDefaults>
+    labels?: Partial<typeof labelDefaults>
+    typography?: {
+        title?: React.CSSProperties
+        category?: React.CSSProperties
+        navigation?: React.CSSProperties
+        body?: React.CSSProperties
+    }
+    behavior?: Partial<typeof behaviorDefaults>
+    /** Compatibility with the first development release. */
+    appearance?: {
+        theme?: "light" | "dark"
+        customColors?: boolean
+        background?: string
+        foreground?: string
+        accent?: string
+        accentText?: string
+        frameColor?: string
+        padding?: number
+        font?: React.CSSProperties
+    }
+    style?: React.CSSProperties
+}
+const DEVICES: Device[] = ["desktop", "tablet", "mobile"]
+const layoutDefaults = {
+    padding: 24,
+    radius: 18,
+    desktopWidth: 960,
+    tabletWidth: 440,
+    mobileWidth: 260,
+    desktopHeight: 540,
+    tabletHeight: 620,
+    mobileHeight: 620,
+    previewMode: "hero" as "hero" | "scroll",
+    desktopView: "fit" as ViewportMode,
+    tabletView: "fit" as ViewportMode,
+    mobileView: "fit" as ViewportMode,
+    cropPosition: "top" as "top" | "center" | "bottom",
+    heightMode: "viewport" as "viewport" | "pixels",
+    desktopVh: 100,
+    tabletVh: 100,
+    mobileVh: 100,
+    viewportInset: 24,
+}
+const backgroundDefaults = {
+    preset: "lavender" as string,
+    color: "#F2EFF8",
+    color2: "#D6C9F4",
+    angle: 135,
+    textMode: "auto" as "auto" | "custom",
+    text: "#252033",
+    accent: "#583B94",
+    accentText: "#FFFFFF",
+}
+const frameDefaults = {
+    style: "browser" as "minimal" | "browser" | "device",
+    viewportHeight: 0,
+    maxWidth: 0,
+    radius: 16,
+    borderWidth: 5,
+    color: "#302A3E",
+    showBrowser: true,
+    browserLabel: "Project preview",
+    chromeBackground: "#F7F5FA",
+    chromeText: "#6E657C",
+    shadow: "0px 18px 40px 0px rgba(22,12,38,0.13)",
+}
+const navigationDefaults = {
+    show: true,
+    position: "top" as "top" | "bottom",
+    alignment: "center" as "left" | "center" | "right",
+    display: "both" as "both" | "icons" | "text",
+    hideMissing: true,
+}
+const viewerDefaults = {
+    enabled: true,
+    showDevices: true,
+    maxWidth: 1280,
+    background: "#F2EFF8",
+    text: "#252033",
+    backdrop: "rgba(12,8,20,0.86)",
+}
+const behaviorDefaults = {
+    showDetails: true,
+    showDevices: true,
+    enlarge: true,
+    scrollHint: true,
+    duration: 220,
+    clickAction: "enlarge" as "enlarge" | "link" | "none",
+    showExplore: true,
+    showProjectLink: true,
+    newTab: true,
+}
+const labelDefaults = {
+    desktop: "Desktop",
+    tablet: "Tablet",
+    mobile: "Mobile",
+    hero: "Hero",
+    fullPage: "Full page",
+    explore: "Explore full website",
+    enlarge: "Enlarge screenshot",
+    close: "Close",
+    fitWidth: "Fit to width",
+    actualSize: "Actual size",
+    scrollHint: "Scroll inside to explore",
+    loading: "Loading screenshot…",
+    errorTitle: "Screenshot could not load.",
+    errorDescription: "Check the image or upload a new file.",
+    retry: "Retry image",
+    emptyTitle: "Add your project screenshots",
+    emptyDescription:
+        "Upload a hero image and an optional full-page image for each device.",
+    unavailable: "No image uploaded",
+    chooseDevice: "Choose device",
+    screenshotRegion: "Screenshot preview",
+    sample: "Original sample project",
+}
+type Labels = typeof labelDefaults
+type DeviceMedia = { hero?: ImageValue; full?: ImageValue }
+type MediaSet = Record<Device, DeviceMedia>
+const sizeCache = new Map<string, { width: number; height: number }>()
+function mediaKey(image?: ImageValue) {
+    return image ? image.src + "|" + (image.srcSet || "") : ""
+}
+function rememberSize(key: string, width: number, height: number) {
+    if (!width || !height) return
+    if (sizeCache.size > 100)
+        sizeCache.delete(sizeCache.keys().next().value as string)
+    sizeCache.set(key, { width, height })
+}
+export function normalizeImage(value?: Media): ImageValue | undefined {
+    if (typeof value === "string")
+        return value.trim() ? { src: value.trim() } : undefined
+    return value && typeof value.src === "string" && value.src.trim()
+        ? value
+        : undefined
+}
+export function safeProjectLink(link?: string) {
+    if (typeof link !== "string" || /[\u0000-\u001f\u007f\\]/.test(link))
+        return undefined
+    const value = link.trim()
+    if (/^\/\//.test(value)) return undefined
+    return /^(https?:\/\/|mailto:|tel:|\/(?!\/)|#|\.\/|\.\.\/)/i.test(value)
+        ? value
+        : undefined
+}
+export function chooseDevice(requested: Device, media: MediaSet): Device {
+    return media[requested]?.hero || media[requested]?.full
+        ? requested
+        : DEVICES.find((d) => media[d].hero || media[d].full) || requested
+}
+export function resolveProjectMedia(props: ProjectShowcaseProps): {
+    media: MediaSet
+    sample: boolean
+} {
+    const media: MediaSet = {
+        desktop: {
+            hero: normalizeImage(props.desktopImage),
+            full: normalizeImage(props.desktopFullImage),
+        },
+        tablet: {
+            hero: normalizeImage(props.tabletImage),
+            full: normalizeImage(props.tabletFullImage),
+        },
+        mobile: {
+            hero: normalizeImage(props.mobileImage),
+            full: normalizeImage(props.mobileFullImage),
+        },
+    }
+    const uploaded = DEVICES.some((d) => media[d].hero || media[d].full)
+    return {
+        media: !uploaded && props.showSample !== false ? SAMPLE_MEDIA : media,
+        sample: !uploaded && props.showSample !== false,
+    }
+}
+/** Scrolling is explicitly opt-in and only available for a separate full-page source. */
+export function resolveViewport(
+    entry: DeviceMedia,
+    mode: ViewportMode = "fit"
+) {
+    const scrollable = mode === "scroll" && !!entry.full
+    const kind: MediaKind = scrollable ? "full" : entry.hero ? "hero" : "full"
+    return {
+        kind,
+        image: entry[kind],
+        scrollable,
+        mode: mode === "crop" ? "crop" : scrollable ? "scroll" : "fit",
+    }
+}
+export function canvasBackground(config: Partial<typeof backgroundDefaults>) {
+    const b = { ...backgroundDefaults, ...config }
+    const presets: Record<string, string> = {
+        white: "#FFFFFF",
+        warm: "#F1F0EB",
+        lavender: "#F2EFF8",
+        charcoal: "#24232B",
+        black: "#0C0B10",
+        transparent: "transparent",
+        softLavender: "linear-gradient(135deg,#F7F3FF 0%,#D5C5F0 100%)",
+        purpleGlow:
+            "radial-gradient(ellipse at 50% 100%,#674596 0%,#262033 65%,#141018 100%)",
+        neutralMist: "linear-gradient(135deg,#FAFAF7 0%,#D6DCD5 100%)",
+    }
+    return b.preset === "customSolid"
+        ? b.color
+        : b.preset === "customGradient"
+          ? `linear-gradient(${Math.min(360, Math.max(0, b.angle))}deg,${b.color},${b.color2})`
+          : presets[b.preset] || presets.lavender
+}
+export function previewDimensions(
+    available: number,
+    width: number,
+    maxHeight: number,
+    ratio: number,
+    kind: MediaKind,
+    known: boolean
+) {
+    const base = Math.max(
+        1,
+        Math.min(Math.max(1, available), Math.max(1, width))
+    )
+    const aspect = Number.isFinite(ratio) && ratio > 0 ? ratio : 1.6
+    const ceiling = Math.max(80, maxHeight)
+    if (kind === "hero") {
+        const fittedWidth = Math.min(base, ceiling * aspect)
+        return { width: fittedWidth, height: fittedWidth / aspect }
+    }
+    const responsiveHeight = Math.min(ceiling, Math.max(160, available * 1.25))
+    return {
+        width: base,
+        height: known
+            ? Math.min(responsiveHeight, base / aspect)
+            : responsiveHeight,
+    }
+}
+/** Height controls accept viewport units only. Old pixel values cannot override these. */
+export function parseViewportHeight(value?: string) {
+    const match =
+        typeof value === "string"
+            ? value.trim().match(/^(\d+(?:\.\d+)?)\s*(d?vh)$/i)
+            : null
+    return match
+        ? {
+              percentage: Math.min(100, Math.max(10, Number(match[1]))),
+              unit: match[2].toLowerCase() as "vh" | "dvh",
+          }
+        : { percentage: 100, unit: "vh" as const }
+}
+export function viewportImageHeight(
+    screenHeight: number,
+    percentage: number,
+    inset: number,
+    overhead: number
+) {
+    return Math.max(
+        80,
+        (screenHeight * Math.min(100, Math.max(10, percentage))) / 100 -
+            Math.max(0, inset) -
+            Math.max(0, overhead)
+    )
+}
+function useScreenBudget(
+    root: React.RefObject<HTMLElement>,
+    screen: React.RefObject<HTMLElement>
+) {
+    const [budget, setBudget] = React.useState({
+        height: 900,
+        dynamicHeight: 900,
+        overhead: 200,
+    })
+    React.useEffect(() => {
+        const node = root.current
+        const win = node?.ownerDocument.defaultView
+        if (!node || !win) return
+        const measure = () => {
+            const height = win.innerHeight
+            const dynamicHeight = win.visualViewport?.height || height
+            const overhead = Math.max(
+                0,
+                node.getBoundingClientRect().height -
+                    (screen.current?.getBoundingClientRect().height || 0)
+            )
+            setBudget((prev) =>
+                Math.abs(prev.height - height) < 0.5 &&
+                Math.abs(prev.dynamicHeight - dynamicHeight) < 0.5 &&
+                Math.abs(prev.overhead - overhead) < 0.5
+                    ? prev
+                    : { height, dynamicHeight, overhead }
+            )
+        }
+        measure()
+        win.addEventListener("resize", measure)
+        win.visualViewport?.addEventListener("resize", measure)
+        const observer =
+            typeof ResizeObserver !== "undefined"
+                ? new ResizeObserver(measure)
+                : undefined
+        observer?.observe(node)
+        if (screen.current) observer?.observe(screen.current)
+        return () => {
+            win.removeEventListener("resize", measure)
+            win.visualViewport?.removeEventListener("resize", measure)
+            observer?.disconnect()
+        }
+    }, [root, screen])
+    return budget
+}
+function useContainerWidth(ref: React.RefObject<HTMLElement>) {
+    const [width, setWidth] = React.useState(900)
+    React.useEffect(() => {
+        const node = ref.current
+        if (!node) return
+        const measure = () => setWidth(Math.max(1, node.clientWidth))
+        measure()
+        if (typeof ResizeObserver === "undefined") return
+        const observer = new ResizeObserver(measure)
+        observer.observe(node)
+        return () => observer.disconnect()
+    }, [ref])
+    return width
+}
+function DeviceIcon({ device }: { device: Device }) {
+    return (
+        <svg
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            aria-hidden="true"
+        >
+            {device === "desktop" ? (
+                <>
+                    <rect x="3" y="4" width="18" height="13" rx="2" />
+                    <path d="M8 21h8M12 17v4" />
+                </>
+            ) : (
+                <>
+                    <rect
+                        x={device === "mobile" ? 7 : 4}
+                        y="2"
+                        width={device === "mobile" ? 10 : 16}
+                        height="20"
+                        rx="2"
+                    />
+                    <path d="M11 19h2" />
+                </>
+            )}
+        </svg>
+    )
+}
+function ExpandIcon() {
+    return (
+        <svg
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            aria-hidden="true"
+        >
+            <path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" />
+        </svg>
+    )
+}
+function DeviceNavigation({
+    media,
+    active,
+    onChange,
+    navigation,
+    labels,
+    font,
+}: {
+    media: MediaSet
+    active: Device
+    onChange: (d: Device) => void
+    navigation: typeof navigationDefaults
+    labels: Labels
+    font?: React.CSSProperties
+}) {
+    return (
+        <div
+            className="sfv1-devices"
+            role="group"
+            aria-label={labels.chooseDevice}
+        >
+            {DEVICES.filter(
+                (d) => !navigation.hideMissing || media[d].hero || media[d].full
+            ).map((d) => {
+                const present = !!(media[d].hero || media[d].full)
+                return (
+                    <button
+                        type="button"
+                        key={d}
+                        className="sfv1-device-button"
+                        style={font}
+                        aria-label={
+                            labels[d] +
+                            (present ? "" : ` — ${labels.unavailable}`)
+                        }
+                        aria-pressed={active === d && present}
+                        disabled={!present}
+                        onClick={() => onChange(d)}
+                    >
+                        {navigation.display !== "text" && (
+                            <DeviceIcon device={d} />
+                        )}
+                        {navigation.display !== "icons" && (
+                            <span>{labels[d]}</span>
+                        )}
+                    </button>
+                )
+            })}
+        </div>
+    )
+}
+function Screenshot({
+    image,
+    labels,
+    fallbackAlt,
+    onMeasure,
+    onState,
+    actual = false,
+    placeholderHeight = 220,
+}: {
+    image: ImageValue
+    labels: Labels
+    fallbackAlt: string
+    onMeasure?: (width: number, height: number) => void
+    onState?: (state: string) => void
+    actual?: boolean
+    placeholderHeight?: number
+}) {
+    const ref = React.useRef<HTMLImageElement>(null)
+    const staticRenderer = useIsStaticRenderer()
+    const [status, setStatus] = React.useState<"loading" | "loaded" | "error">(
+        "loading"
+    )
+    const [attempt, setAttempt] = React.useState(0)
+    const key = mediaKey(image)
+    const report = React.useCallback(() => {
+        const node = ref.current
+        if (!node?.complete) return
+        if (node.naturalWidth && node.naturalHeight) {
+            rememberSize(key, node.naturalWidth, node.naturalHeight)
+            onMeasure?.(node.naturalWidth, node.naturalHeight)
+            setStatus("loaded")
+        } else setStatus("error")
+    }, [key, onMeasure])
+    React.useEffect(() => {
+        report()
+    }, [report, attempt])
+    React.useEffect(() => {
+        onState?.(status)
+    }, [status, onState])
+    const displayStatus =
+        staticRenderer && status === "loading" ? "loaded" : status
+    return (
+        <div
+            className="sfv1-image-wrap"
+            aria-busy={displayStatus === "loading"}
+            style={{
+                minHeight:
+                    displayStatus === "loaded" ? undefined : placeholderHeight,
+            }}
+        >
+            {status !== "error" && (
+                <img
+                    key={attempt}
+                    ref={ref}
+                    className="sfv1-image"
+                    src={image.src}
+                    srcSet={actual ? undefined : image.srcSet}
+                    sizes={
+                        actual ? undefined : "(max-width:600px) 100vw, 1200px"
+                    }
+                    alt={image.alt ?? fallbackAlt}
+                    decoding="async"
+                    draggable={false}
+                    onLoad={report}
+                    onError={() => setStatus("error")}
+                    style={{
+                        opacity: displayStatus === "loaded" ? 1 : 0,
+                        width: actual ? "auto" : "100%",
+                        maxWidth: actual ? "none" : "100%",
+                    }}
+                />
+            )}
+            {displayStatus === "loading" && (
+                <div className="sfv1-image-state sfv1-loading" role="status">
+                    {labels.loading}
+                </div>
+            )}
+            {status === "error" && (
+                <div className="sfv1-image-state" role="alert">
+                    <strong>{labels.errorTitle}</strong>
+                    <span>{labels.errorDescription}</span>
+                    <button
+                        type="button"
+                        className="sfv1-button"
+                        onClick={() => {
+                            setStatus("loading")
+                            setAttempt((n) => n + 1)
+                        }}
+                    >
+                        {labels.retry}
+                    </button>
+                </div>
+            )}
+        </div>
+    )
+}
+const scrollLocks = new WeakMap<Document, { count: number; original: string }>()
+function lockDocument(doc: Document) {
+    const lock = scrollLocks.get(doc) || {
+        count: 0,
+        original: doc.body.style.overflow,
+    }
+    lock.count++
+    scrollLocks.set(doc, lock)
+    doc.body.style.overflow = "hidden"
+    let released = false
+    return () => {
+        if (released) return
+        released = true
+        lock.count--
+        if (!lock.count) {
+            doc.body.style.overflow = lock.original
+            scrollLocks.delete(doc)
+        }
+    }
+}
+function EnlargedViewer({
+    media,
+    initialDevice,
+    initialKind,
+    title,
+    labels,
+    navigation,
+    viewer,
+    variables,
+    onClose,
+    returnFocus,
+    navigationFont,
+}: {
+    media: MediaSet
+    initialDevice: Device
+    initialKind: MediaKind
+    title: string
+    labels: Labels
+    navigation: typeof navigationDefaults
+    viewer: typeof viewerDefaults
+    variables: React.CSSProperties
+    onClose: () => void
+    returnFocus: HTMLButtonElement | HTMLAnchorElement | null
+    navigationFont?: React.CSSProperties
+}) {
+    const dialog = React.useRef<HTMLDialogElement>(null)
+    const scroll = React.useRef<HTMLDivElement>(null)
+    const [device, setDevice] = React.useState(initialDevice)
+    const [kind, setKind] = React.useState<MediaKind>(initialKind)
+    const [actual, setActual] = React.useState(false)
+    const doc = returnFocus?.ownerDocument
+    const titleId = React.useId()
+    const active = chooseDevice(device, media)
+    const entry = media[active]
+    const activeKind: MediaKind =
+        kind === "hero" && entry.hero ? "hero" : entry.full ? "full" : "hero"
+    const image = entry[activeKind]
+    const viewerImageKey = mediaKey(image)
+    React.useEffect(() => {
+        const node = dialog.current
+        if (!node || !doc) return
+        if (typeof node.showModal !== "function") {
+            onClose()
+            return
+        }
+        try {
+            node.showModal()
+        } catch {
+            onClose()
+            return
+        }
+        const unlock = lockDocument(doc)
+        return () => {
+            if (node.open) node.close()
+            unlock()
+            if (returnFocus?.isConnected)
+                returnFocus.focus({ preventScroll: true })
+        }
+    }, [doc, returnFocus, onClose])
+    React.useEffect(() => {
+        scroll.current?.scrollTo(0, 0)
+    }, [active, activeKind, actual, viewerImageKey])
+    if (!doc || !image) return null
+    const portalStyle = {
+        ...variables,
+        "--sf-bg": viewer.background,
+        "--sf-text": viewer.text,
+        "--sf-backdrop": viewer.backdrop,
+        maxWidth: "94vw",
+        width: `min(${Math.max(320, viewer.maxWidth)}px,94vw)`,
+    } as React.CSSProperties
+    return createPortal(
+        <dialog
+            ref={dialog}
+            className="sfv1 sfv1-dialog"
+            style={portalStyle}
+            aria-labelledby={titleId}
+            onClose={onClose}
+            onClick={(event) => {
+                if (event.target !== event.currentTarget) return
+                const r = event.currentTarget.getBoundingClientRect()
+                if (
+                    event.clientX < r.left ||
+                    event.clientX > r.right ||
+                    event.clientY < r.top ||
+                    event.clientY > r.bottom
+                )
+                    onClose()
+            }}
+        >
+            <div className="sfv1-dialog-head">
+                <strong id={titleId}>
+                    {title || labels.enlarge} · {labels[active]}
+                </strong>
+                <button
+                    type="button"
+                    className="sfv1-button"
+                    autoFocus
+                    onClick={onClose}
+                    aria-label={labels.close}
+                >
+                    {labels.close} <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div className="sfv1-viewer-tools">
+                {viewer.showDevices && (
+                    <DeviceNavigation
+                        media={media}
+                        active={active}
+                        onChange={(d) => {
+                            setDevice(d)
+                            setActual(false)
+                        }}
+                        navigation={{
+                            ...navigation,
+                            display: "both",
+                            hideMissing: true,
+                        }}
+                        labels={labels}
+                        font={navigationFont}
+                    />
+                )}
+                {entry.hero && entry.full && (
+                    <div
+                        className="sfv1-segment"
+                        role="group"
+                        aria-label={labels.enlarge}
+                    >
+                        <button
+                            type="button"
+                            aria-pressed={activeKind === "hero"}
+                            onClick={() => setKind("hero")}
+                        >
+                            {labels.hero}
+                        </button>
+                        <button
+                            type="button"
+                            aria-pressed={activeKind === "full"}
+                            onClick={() => setKind("full")}
+                        >
+                            {labels.fullPage}
+                        </button>
+                    </div>
+                )}
+                <div
+                    className="sfv1-segment"
+                    role="group"
+                    aria-label={labels.fitWidth}
+                >
+                    <button
+                        type="button"
+                        aria-pressed={!actual}
+                        onClick={() => setActual(false)}
+                    >
+                        {labels.fitWidth}
+                    </button>
+                    <button
+                        type="button"
+                        aria-pressed={actual}
+                        onClick={() => setActual(true)}
+                    >
+                        {labels.actualSize}
+                    </button>
+                </div>
+            </div>
+            <div
+                className="sfv1-dialog-scroll"
+                ref={scroll}
+                tabIndex={0}
+                aria-label={labels.screenshotRegion}
+            >
+                <div
+                    className="sfv1-viewer-image"
+                    style={{
+                        maxWidth: actual
+                            ? "none"
+                            : active === "mobile"
+                              ? 460
+                              : active === "tablet"
+                                ? 960
+                                : "100%",
+                        width: actual ? "max-content" : "100%",
+                    }}
+                >
+                    <Screenshot
+                        key={active + activeKind + mediaKey(image) + actual}
+                        image={image}
+                        labels={labels}
+                        fallbackAlt={`${title} — ${labels[active]} · ${activeKind === "hero" ? labels.hero : labels.fullPage}`}
+                        actual={actual}
+                        placeholderHeight={300}
+                    />
+                </div>
+            </div>
+        </dialog>,
+        doc.body
+    )
+}
+
+/**
+ * @framerSupportedLayoutWidth any-prefer-fixed
+ * @framerSupportedLayoutHeight auto
+ * @framerIntrinsicWidth 960
+ * @framerIntrinsicHeight 680
+ */
+export default function ProjectShowcase(props: ProjectShowcaseProps) {
+    const {
+        title = "Orbit — A clearer view.",
+        category = "WEB DESIGN / DEVELOPMENT",
+        projectLink,
+        linkLabel = "Visit project",
+        initialDevice = "auto",
+        style,
+    } = props
+    const layout = { ...layoutDefaults, ...props.layout }
+    const frame = { ...frameDefaults, ...props.frame }
+    const background = { ...backgroundDefaults, ...props.background }
+    const navigation = { ...navigationDefaults, ...props.navigation }
+    const behavior = { ...behaviorDefaults, ...props.behavior }
+    const viewer = { ...viewerDefaults, ...props.viewer }
+    const labels = Object.fromEntries(
+        Object.entries(labelDefaults).map(([key, fallback]) => {
+            const value = props.labels?.[key as keyof Labels]
+            return [
+                key,
+                typeof value === "string" && value.trim() ? value : fallback,
+            ]
+        })
+    ) as Labels
+    const legacy = props.appearance
+    if (legacy && !props.background) {
+        background.preset = legacy.customColors
+            ? "customSolid"
+            : legacy.theme === "dark"
+              ? "charcoal"
+              : "warm"
+        background.color = legacy.background || background.color
+        background.textMode = "custom"
+        background.text = legacy.customColors
+            ? legacy.foreground || background.text
+            : legacy.theme === "dark"
+              ? "#F5F2FA"
+              : "#252033"
+        background.accent = legacy.accent || background.accent
+        background.accentText = legacy.accentText || background.accentText
+        frame.color = legacy.frameColor || frame.color
+        layout.padding = legacy.padding ?? layout.padding
+    }
+    const { media, sample } = resolveProjectMedia(props)
+    const root = React.useRef<HTMLElement>(null)
+    const inner = React.useRef<HTMLDivElement>(null)
+    const screen = React.useRef<HTMLDivElement>(null)
+    const enlargeButton = React.useRef<HTMLButtonElement>(null)
+    const returnFocus = React.useRef<
+        HTMLButtonElement | HTMLAnchorElement | null
+    >(null)
+    const rootWidth = useContainerWidth(root)
+    const availableWidth = useContainerWidth(inner)
+    const screenBudget = useScreenBudget(root, screen)
+    const autoDevice: Device =
+        rootWidth < 520 ? "mobile" : rootWidth < 820 ? "tablet" : "desktop"
+    const [selected, setSelected] = React.useState<Device | null>(
+        initialDevice === "auto" ? null : initialDevice
+    )
+    const requested = selected || autoDevice
+    const active = chooseDevice(requested, media)
+    const entry = media[active]
+    const viewport = resolveViewport(entry, layout[`${active}View`])
+    const { kind, image, scrollable } = viewport
+    const imageKey = mediaKey(image)
+    const [measures, setMeasures] = React.useState<
+        Record<string, { width: number; height: number }>
+    >({})
+    const [imageState, setImageState] = React.useState({
+        key: "",
+        state: "loading",
+    })
+    const [overflow, setOverflow] = React.useState(false)
+    const [opened, setOpened] = React.useState<{
+        device: Device
+        kind: MediaKind
+    } | null>(null)
+    const [dialogSupported, setDialogSupported] = React.useState(false)
+    const isCanvas = RenderTarget.current() === RenderTarget.canvas
+    const staticRenderer = useIsStaticRenderer()
+    const closeViewer = React.useCallback(() => setOpened(null), [])
+    const onMeasure = React.useCallback(
+        (width: number, height: number) => {
+            setMeasures((prev) =>
+                prev[imageKey]?.width === width &&
+                prev[imageKey]?.height === height
+                    ? prev
+                    : { ...prev, [imageKey]: { width, height } }
+            )
+        },
+        [imageKey]
+    )
+    const onState = React.useCallback(
+        (state: string) =>
+            setImageState((prev) =>
+                prev.key === imageKey && prev.state === state
+                    ? prev
+                    : { key: imageKey, state }
+            ),
+        [imageKey]
+    )
+    const measured =
+        measures[imageKey] ||
+        sizeCache.get(imageKey) ||
+        (image?.width && image?.height
+            ? { width: image.width, height: image.height }
+            : undefined)
+    const ratio = measured
+        ? measured.width / measured.height
+        : active === "desktop"
+          ? 1.6
+          : active === "tablet"
+            ? 0.8
+            : 0.5
+    const desiredWidth = layout[`${active}Width`]
+    const viewportHeight = parseViewportHeight(props[`${active}ViewportHeight`])
+    const desiredHeight = viewportImageHeight(
+        viewportHeight.unit === "dvh"
+            ? screenBudget.dynamicHeight
+            : screenBudget.height,
+        viewportHeight.percentage,
+        layout.viewportInset,
+        screenBudget.overhead
+    )
+    const border =
+        frame.style === "minimal"
+            ? 0
+            : Math.max(0, Math.min(frame.borderWidth, availableWidth / 4))
+    const widthLimit =
+        !props.layout && frame.maxWidth > 0
+            ? Math.min(desiredWidth, frame.maxWidth)
+            : desiredWidth
+    const dimensions = previewDimensions(
+        Math.max(1, availableWidth - border * 2),
+        Math.max(1, widthLimit - border * 2),
+        desiredHeight,
+        ratio,
+        scrollable || viewport.mode === "crop" ? "full" : "hero",
+        !!measured
+    )
+    if (viewport.mode === "crop")
+        dimensions.height = Math.max(80, desiredHeight)
+    const link = safeProjectLink(projectLink)
+    const ready = imageState.key === imageKey && imageState.state === "loaded"
+    const viewerOn = viewer.enabled && (props.viewer ? true : behavior.enlarge)
+    const canOpen = viewerOn && dialogSupported && !isCanvas && !!image
+    const showNav =
+        navigation.show &&
+        (props.navigation ? true : behavior.showDevices) &&
+        DEVICES.some((d) => media[d].hero || media[d].full)
+    const darkPreset =
+        background.preset === "charcoal" ||
+        background.preset === "black" ||
+        background.preset === "purpleGlow"
+    const variables = {
+        "--sf-bg":
+            background.preset === "transparent"
+                ? "transparent"
+                : background.color,
+        "--sf-text":
+            background.textMode === "custom"
+                ? background.text
+                : darkPreset
+                  ? "#F7F4FF"
+                  : "#252033",
+        "--sf-accent": background.accent,
+        "--sf-accent-text": background.accentText,
+        "--sf-frame": frame.color,
+        "--sf-chrome": frame.chromeBackground,
+        "--sf-chrome-text": frame.chromeText,
+        fontFamily:
+            props.typography?.body?.fontFamily || "Inter, Arial, sans-serif",
+        "--sf-body-size":
+            typeof props.typography?.body?.fontSize === "number"
+                ? `${props.typography.body.fontSize}px`
+                : props.typography?.body?.fontSize || "12px",
+        "--sf-body-weight": props.typography?.body?.fontWeight || 500,
+        "--sf-pad": `${Math.max(0, layout.padding)}px`,
+        "--sf-duration": `${staticRenderer || isCanvas ? 0 : Math.max(0, behavior.duration)}ms`,
+    } as React.CSSProperties
+    React.useEffect(
+        () => setSelected(initialDevice === "auto" ? null : initialDevice),
+        [initialDevice]
+    )
+    React.useEffect(() => {
+        setOpened(null)
+        if (screen.current) screen.current.scrollTop = 0
+        setOverflow(false)
+    }, [active, kind, imageKey, title, projectLink, viewport.mode])
+    React.useEffect(() => {
+        if (!viewerOn) setOpened(null)
+    }, [viewerOn])
+    React.useEffect(() => {
+        const win = root.current?.ownerDocument.defaultView
+        setDialogSupported(
+            !!win &&
+                typeof win.HTMLDialogElement !== "undefined" &&
+                typeof win.HTMLDialogElement.prototype.showModal === "function"
+        )
+    }, [])
+    React.useEffect(() => {
+        const node = screen.current
+        if (!node) return
+        const check = () =>
+            setOverflow(scrollable && node.scrollHeight > node.clientHeight + 2)
+        check()
+        if (typeof ResizeObserver === "undefined") return
+        const observer = new ResizeObserver(check)
+        observer.observe(node)
+        if (node.firstElementChild) observer.observe(node.firstElementChild)
+        return () => observer.disconnect()
+    }, [
+        scrollable,
+        viewport.mode,
+        imageKey,
+        dimensions.height,
+        dimensions.width,
+        ready,
+    ])
+    const openViewer = (
+        target: HTMLButtonElement | HTMLAnchorElement,
+        openKind: MediaKind
+    ) => {
+        if (!canOpen) return
+        returnFocus.current = target
+        setOpened({ device: active, kind: openKind })
+    }
+    const renderNavigation = () => (
+        <div className={`sfv1-nav-row sfv1-align-${navigation.alignment}`}>
+            <DeviceNavigation
+                media={media}
+                active={active}
+                onChange={setSelected}
+                navigation={navigation}
+                labels={labels}
+                font={props.typography?.navigation}
+            />
+        </div>
+    )
+    const chrome = frame.style === "browser" && frame.showBrowser
+    return (
+        <section
+            ref={root}
+            className="sfv1 sfv1-root"
+            style={{
+                ...variables,
+                background: canvasBackground(background),
+                borderRadius: layout.radius,
+                ...style,
+                height: "auto",
+            }}
+            aria-label={title ? `${title} project showcase` : labels.enlarge}
+        >
+            <style>{css}</style>
+            <div className="sfv1-top">
+                {showNav && navigation.position === "top" ? (
+                    renderNavigation()
+                ) : (
+                    <div className="sfv1-nav-spacer" />
+                )}
+                {viewerOn && image && (
+                    <button
+                        ref={enlargeButton}
+                        type="button"
+                        className="sfv1-button sfv1-expand"
+                        aria-label={labels.enlarge}
+                        disabled={!canOpen}
+                        onClick={(e) => openViewer(e.currentTarget, kind)}
+                    >
+                        <ExpandIcon />
+                    </button>
+                )}
+            </div>
+            <div className="sfv1-stage">
+                <div ref={inner} className="sfv1-stage-inner">
+                    <div
+                        className={`sfv1-frame sfv1-frame-${frame.style} sfv1-${active}`}
+                        style={{
+                            width: dimensions.width + border * 2,
+                            maxWidth: "100%",
+                            borderWidth: border,
+                            borderRadius:
+                                frame.style === "minimal"
+                                    ? Math.min(frame.radius, 16)
+                                    : frame.style === "device" &&
+                                        active === "mobile"
+                                      ? Math.max(frame.radius, 24)
+                                      : frame.radius,
+                            boxShadow: frame.shadow,
+                        }}
+                    >
+                        {chrome && (
+                            <div className="sfv1-browser" aria-hidden="true">
+                                <span>● ● ●</span>
+                                <span>{frame.browserLabel || title}</span>
+                                <span>↗</span>
+                            </div>
+                        )}
+                        {frame.style === "device" && active === "mobile" && (
+                            <div className="sfv1-phone-top" aria-hidden="true">
+                                <span />
+                            </div>
+                        )}
+                        <div
+                            ref={screen}
+                            className={`sfv1-screen sfv1-screen-${kind} sfv1-screen-${viewport.mode}`}
+                            style={
+                                {
+                                    height: image ? dimensions.height : 260,
+                                    overflowY: scrollable ? "auto" : "hidden",
+                                    "--sf-crop-position": layout.cropPosition,
+                                    fontFamily:
+                                        props.typography?.body?.fontFamily,
+                                } as React.CSSProperties
+                            }
+                            tabIndex={scrollable && overflow ? 0 : -1}
+                            aria-label={`${labels[active]} · ${labels.screenshotRegion}`}
+                        >
+                            {image ? (
+                                <Screenshot
+                                    key={active + kind + imageKey}
+                                    image={image}
+                                    labels={labels}
+                                    fallbackAlt={`${title} — ${labels[active]} · ${kind === "hero" ? labels.hero : labels.fullPage}`}
+                                    onMeasure={onMeasure}
+                                    onState={onState}
+                                    placeholderHeight={dimensions.height}
+                                />
+                            ) : (
+                                <div
+                                    className="sfv1-empty"
+                                    style={props.typography?.body}
+                                >
+                                    <DeviceIcon device="desktop" />
+                                    <strong>{labels.emptyTitle}</strong>
+                                    <p>{labels.emptyDescription}</p>
+                                </div>
+                            )}
+                            {ready &&
+                                kind === "hero" &&
+                                behavior.clickAction === "enlarge" &&
+                                canOpen && (
+                                    <button
+                                        type="button"
+                                        className="sfv1-media-action"
+                                        aria-label={labels.enlarge}
+                                        onClick={(e) =>
+                                            openViewer(e.currentTarget, "hero")
+                                        }
+                                    />
+                                )}
+                            {ready &&
+                                kind === "hero" &&
+                                behavior.clickAction === "link" &&
+                                link &&
+                                !isCanvas && (
+                                    <a
+                                        className="sfv1-media-action"
+                                        aria-label={linkLabel}
+                                        href={link}
+                                        target={
+                                            behavior.newTab
+                                                ? "_blank"
+                                                : undefined
+                                        }
+                                        rel="noopener noreferrer"
+                                    />
+                                )}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {showNav && navigation.position === "bottom" && renderNavigation()}
+            <div className="sfv1-below" style={props.typography?.body}>
+                {behavior.scrollHint && scrollable && overflow && ready && (
+                    <p className="sfv1-hint">
+                        {labels.scrollHint}
+                        <span aria-hidden="true"> ↓</span>
+                    </p>
+                )}
+                {behavior.showExplore && !!entry.full && canOpen && (
+                    <button
+                        type="button"
+                        className="sfv1-button sfv1-explore"
+                        onClick={(e) => openViewer(e.currentTarget, "full")}
+                    >
+                        {labels.explore}
+                        <span aria-hidden="true"> ↗</span>
+                    </button>
+                )}
+                {sample && <span className="sfv1-sample">{labels.sample}</span>}
+            </div>
+            {behavior.showDetails && (
+                <div className="sfv1-details">
+                    <div>
+                        {category && (
+                            <p
+                                className="sfv1-category"
+                                style={props.typography?.category}
+                            >
+                                {category}
+                            </p>
+                        )}
+                        {title && (
+                            <h3
+                                className="sfv1-title"
+                                style={props.typography?.title || legacy?.font}
+                            >
+                                {title}
+                            </h3>
+                        )}
+                    </div>
+                    {behavior.showProjectLink && link && (
+                        <a
+                            className="sfv1-project-link"
+                            style={props.typography?.body}
+                            href={link}
+                            target={behavior.newTab ? "_blank" : undefined}
+                            rel="noopener noreferrer"
+                        >
+                            {linkLabel}
+                            <span aria-hidden="true"> ↗</span>
+                        </a>
+                    )}
+                </div>
+            )}
+            {opened && viewerOn && (
+                <EnlargedViewer
+                    key={opened.device + opened.kind}
+                    media={media}
+                    initialDevice={opened.device}
+                    initialKind={opened.kind}
+                    title={title}
+                    labels={labels}
+                    navigation={navigation}
+                    viewer={viewer}
+                    variables={variables}
+                    onClose={closeViewer}
+                    returnFocus={returnFocus.current}
+                    navigationFont={props.typography?.navigation}
+                />
+            )}
+        </section>
+    )
+}
+
+const css = `
+.sfv1,.sfv1 *{box-sizing:border-box}.sfv1{font-family:Inter,Arial,sans-serif;color:var(--sf-text);line-height:1.45}.sfv1-root{container-type:inline-size;width:100%;height:auto;min-width:0;overflow:hidden;isolation:isolate}.sfv1 button,.sfv1 a{font-family:inherit}.sfv1 button{cursor:pointer}.sfv1 button:disabled{cursor:default;opacity:.4}.sfv1 :focus-visible{outline:3px solid var(--sf-text);outline-offset:3px}.sfv1-top{display:flex;align-items:center;gap:12px;padding:var(--sf-pad);padding-bottom:16px;min-width:0}.sfv1-top:has(.sfv1-nav-spacer):not(:has(button)){padding-bottom:0}.sfv1-nav-row{display:flex;flex:1;min-width:0;justify-content:center;padding:0 var(--sf-pad) 14px}.sfv1-top .sfv1-nav-row{padding:0}.sfv1-align-left{justify-content:flex-start}.sfv1-align-right{justify-content:flex-end}.sfv1-nav-spacer{flex:1}.sfv1-devices{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px;max-width:100%;padding:4px;border:1px solid color-mix(in srgb,var(--sf-text) 14%,transparent);border-radius:22px}.sfv1-device-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;min-width:40px;max-width:100%;padding:9px 14px;border:0;border-radius:18px;background:transparent;color:var(--sf-text);font-size:12px;font-weight:500;transition:background var(--sf-duration),color var(--sf-duration);overflow-wrap:anywhere}.sfv1-device-button svg{flex-shrink:0}.sfv1-device-button[aria-pressed=true],.sfv1-segment button[aria-pressed=true]{background:var(--sf-accent);color:var(--sf-accent-text)}.sfv1-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;max-width:100%;padding:10px 15px;border:1px solid color-mix(in srgb,var(--sf-text) 22%,transparent);border-radius:9px;background:transparent;color:var(--sf-text);font-size:var(--sf-body-size,12px);font-weight:var(--sf-body-weight,500);overflow-wrap:anywhere}.sfv1-expand{flex-shrink:0;width:40px;padding:8px}.sfv1-stage{padding:0 var(--sf-pad) 20px;min-width:0}.sfv1-stage-inner{display:flex;align-items:flex-start;justify-content:center;width:100%;min-width:0}.sfv1-frame{border-style:solid;border-color:var(--sf-frame);background:var(--sf-frame);overflow:hidden;min-width:0;flex-shrink:1;transition:width var(--sf-duration) ease}.sfv1-frame-minimal{background:transparent}.sfv1-frame-device.sfv1-desktop{border-bottom-width:10px!important}.sfv1-browser{display:flex;align-items:center;justify-content:space-between;gap:12px;height:30px;padding:0 12px;background:var(--sf-chrome);color:var(--sf-chrome-text);font-size:9px;white-space:nowrap}.sfv1-browser span:first-child{font-size:6px;letter-spacing:2px}.sfv1-browser span:nth-child(2){overflow:hidden;text-overflow:ellipsis}.sfv1-phone-top{height:18px;display:flex;justify-content:center;align-items:center;background:var(--sf-frame)}.sfv1-phone-top span{width:42px;height:5px;border-radius:20px;background:color-mix(in srgb,var(--sf-chrome) 30%,var(--sf-frame))}.sfv1-screen{position:relative;min-width:0;overflow-x:hidden;background:var(--sf-bg);scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--sf-text) 40%,transparent) transparent;overscroll-behavior-y:auto}.sfv1-screen-crop>.sfv1-image-wrap{height:100%}.sfv1-screen-crop .sfv1-image{height:100%;object-fit:cover;object-position:center var(--sf-crop-position,top)}.sfv1-image-wrap{position:relative;min-width:0;width:100%}.sfv1-image{display:block;width:100%;height:auto;margin:0;transition:opacity var(--sf-duration);user-select:none}.sfv1-image-state{min-height:180px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;font-size:12px;padding:22px;color:var(--sf-text);background:var(--sf-bg)}.sfv1-image-state span{opacity:.75}.sfv1-loading{position:absolute;inset:0}.sfv1-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:260px;height:100%;text-align:center;padding:24px;background:var(--sf-bg);color:var(--sf-text)}.sfv1-empty strong{font-size:16px}.sfv1-empty p{max-width:300px;margin:0;font-size:12px;line-height:1.6;opacity:.75}.sfv1-media-action{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:transparent;cursor:zoom-in;padding:0}.sfv1-media-action[href]{cursor:pointer}.sfv1-media-action:focus-visible{outline-offset:-5px}.sfv1-below{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:0 var(--sf-pad) 20px}.sfv1-below:empty{display:none}.sfv1-hint{font-size:11px;margin:0;text-align:center;opacity:.8}.sfv1-sample{font-size:9px;letter-spacing:.8px;text-transform:uppercase;opacity:.6}.sfv1-details{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:22px var(--sf-pad);border-top:1px solid color-mix(in srgb,var(--sf-text) 14%,transparent)}.sfv1-details>div{min-width:0;flex:1 1 160px}.sfv1-category{margin:0 0 9px;font-size:10px;line-height:1.5;letter-spacing:1.5px;opacity:.75;overflow-wrap:anywhere}.sfv1-title{margin:0;font-size:23px;font-weight:500;letter-spacing:-.6px;line-height:1.25;overflow-wrap:anywhere}.sfv1-project-link{font-size:12px;color:var(--sf-text);text-decoration:none;padding:8px 0;border-bottom:1px solid currentColor;overflow-wrap:anywhere}.sfv1-dialog{position:fixed;inset:0;margin:auto;border:1px solid color-mix(in srgb,var(--sf-text) 25%,transparent);border-radius:16px;padding:0;height:90vh;height:90dvh;max-height:90vh;max-height:90dvh;overflow:hidden;background:var(--sf-bg);color:var(--sf-text)}.sfv1-dialog[open]{display:flex;flex-direction:column}.sfv1-dialog::backdrop{background:var(--sf-backdrop);backdrop-filter:blur(7px)}.sfv1-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:16px 22px;border-bottom:1px solid color-mix(in srgb,var(--sf-text) 13%,transparent)}.sfv1-dialog-head strong{font-size:14px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sfv1-dialog-head .sfv1-button{flex-shrink:0}.sfv1-viewer-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 22px}.sfv1-viewer-tools .sfv1-devices{padding:3px}.sfv1-segment{display:inline-flex;flex-wrap:wrap;gap:3px;border:1px solid color-mix(in srgb,var(--sf-text) 15%,transparent);border-radius:9px;padding:3px;max-width:100%}.sfv1-segment button{border:0;background:transparent;color:var(--sf-text);border-radius:6px;padding:9px 12px;min-height:38px;font-size:11px;overflow-wrap:anywhere}.sfv1-dialog-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:auto;padding:24px;background:color-mix(in srgb,var(--sf-text) 7%,var(--sf-bg));scrollbar-width:thin}.sfv1-viewer-image{margin:0 auto;min-width:0}.sfv1-dialog .sfv1-image-wrap{width:100%}.sfv1-dialog .sfv1-image-state{min-height:300px}@container(max-width:600px){.sfv1-top{padding:16px;gap:8px}.sfv1-device-button{padding:9px 10px;gap:5px;font-size:11px}.sfv1-stage{padding:0 16px 18px}.sfv1-nav-row{padding:0 16px 14px}.sfv1-details{padding:20px 16px;gap:12px}.sfv1-title{font-size:20px}.sfv1-below{padding:0 16px 18px}.sfv1-browser{padding:0 7px}}@container(max-width:340px){.sfv1-devices{border-radius:15px}.sfv1-device-button{padding:8px;gap:4px}.sfv1-device-button svg{width:14px;height:14px}.sfv1-top{gap:5px}.sfv1-title{font-size:18px}}@media(max-width:600px){.sfv1-dialog-head{padding:12px}.sfv1-dialog-head strong{font-size:12px}.sfv1-viewer-tools{padding:10px 12px;justify-content:flex-start}.sfv1-viewer-tools .sfv1-device-button{font-size:11px;padding:8px 10px}.sfv1-dialog-scroll{padding:12px}}@media(prefers-reduced-motion:reduce){.sfv1 *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+`
+
+// Original, compact SVG artwork. No client screenshots or third-party assets are bundled.
+function sampleScreenshot(device: Device, full: boolean): ImageValue {
+    const width = device === "desktop" ? 1440 : device === "tablet" ? 820 : 390
+    const height = full
+        ? device === "mobile"
+            ? 2600
+            : 2450
+        : device === "desktop"
+          ? 900
+          : device === "tablet"
+            ? 1000
+            : 820
+    const p = device === "mobile" ? 25 : 64
+    const font = device === "desktop" ? 104 : device === "tablet" ? 76 : 48
+    const cw = width - p * 2
+    const visualY = device === "mobile" ? 470 : 520
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#a88ade"/><stop offset="1" stop-color="#49417d"/></linearGradient></defs><rect width="${width}" height="${height}" fill="#161321"/><g fill="#f4f0ff" font-family="Arial,sans-serif"><text x="${p}" y="65" font-size="25" font-weight="700">ORBIT®</text>${device !== "mobile" ? `<text x="${width - 285}" y="63" font-size="15">Product　Work　Contact ↗</text>` : ""}<text x="${p}" y="157" font-size="12" letter-spacing="2">A LITTLE LESS NOISE.</text><text x="${p}" y="${device === "mobile" ? 232 : 280}" font-size="${font}" letter-spacing="-3">A clearer</text><text x="${p}" y="${device === "mobile" ? 286 : 280 + font}" font-size="${font}" letter-spacing="-3">${device === "mobile" ? "view." : "view of what’s next."}</text><text x="${p}" y="${device === "mobile" ? 338 : 430}" font-size="${device === "mobile" ? 14 : 22}">One workspace. More possibility.</text><rect x="${p}" y="${device === "mobile" ? 370 : 461}" width="175" height="44" rx="22" fill="#cbb2ff"/><text x="${p + 22}" y="${device === "mobile" ? 397 : 488}" fill="#21162f" font-size="14">Explore workspace ↗</text><rect x="${p}" y="${visualY}" width="${cw}" height="${device === "desktop" ? 320 : 390}" rx="14" fill="#2b243d" stroke="#625371"/>${[0, 1, 2, 3, 4].map((i) => `<rect x="${p + 20}" y="${visualY + 26 + i * 65}" width="${cw * 0.55}" height="14" rx="7" fill="${i === 0 ? "#cab2ef" : "#6a5b7e"}"/><rect x="${p + 20}" y="${visualY + 50 + i * 65}" width="${cw * 0.35}" height="7" rx="3" fill="#4b3f5c"/>`).join("")}<rect x="${p + cw * 0.7}" y="${visualY + 25}" width="${cw * 0.23}" height="${device === "desktop" ? 255 : 320}" rx="9" fill="url(#g)"/>${full ? `<text x="${p}" y="1070" font-size="12" letter-spacing="2">BUILT AROUND YOUR EVERYDAY</text><text x="${p}" y="1140" font-size="${device === "mobile" ? 34 : 66}">Less busywork.</text><text x="${p}" y="${device === "mobile" ? 1185 : 1220}" font-size="${device === "mobile" ? 34 : 66}">More possibility.</text>${["A simpler starting point", "Room for your next idea", "Every detail, considered"].map((t, i) => `<line x1="${p}" x2="${width - p}" y1="${1330 + i * 220}" y2="${1330 + i * 220}" stroke="#706080"/><text x="${p}" y="${1390 + i * 220}" font-size="${device === "mobile" ? 21 : 32}">0${i + 1}　${t}</text><rect x="${p}" y="${1430 + i * 220}" width="${cw * 0.8}" height="9" rx="4" fill="#52445e"/>`).join("")}<rect x="${p}" y="2050" width="${cw}" height="190" rx="18" fill="#51406f"/><text x="${p + 24}" y="2120" font-size="${device === "mobile" ? 25 : 50}">Make space.</text><text x="${p}" y="${height - 65}" font-size="22">ORBIT®</text><text x="${p}" y="${height - 30}" font-size="11" fill="#a89bb8">Fictional sample project · StyledFrame</text>` : ""}</g></svg>`
+    return {
+        src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
+        alt: `Original fictional Orbit ${device} ${full ? "full-page" : "hero"} design`,
+        width,
+        height,
+    }
+}
+const SAMPLE_MEDIA: MediaSet = {
+    desktop: {
+        hero: sampleScreenshot("desktop", false),
+        full: sampleScreenshot("desktop", true),
+    },
+    tablet: {
+        hero: sampleScreenshot("tablet", false),
+        full: sampleScreenshot("tablet", true),
+    },
+    mobile: {
+        hero: sampleScreenshot("mobile", false),
+        full: sampleScreenshot("mobile", true),
+    },
+}
+
+ProjectShowcase.defaultProps = {
+    title: "Orbit — A clearer view.",
+    category: "WEB DESIGN / DEVELOPMENT",
+    linkLabel: "Visit project",
+    initialDevice: "auto" as const,
+    showSample: true,
+}
+const fontControl = (title: string, size: number) => ({
+    type: ControlType.Font as const,
+    title,
+    controls: "extended" as const,
+    defaultFontType: "sans-serif" as const,
+    defaultValue: {
+        fontSize: size,
+        lineHeight: "1.4em",
+        variant: "Medium" as const,
+    },
+})
+const labelTitles: Record<keyof Labels, string> = {
+    desktop: "Desktop",
+    tablet: "Tablet",
+    mobile: "Mobile",
+    hero: "Hero Tab",
+    fullPage: "Full-page Tab",
+    explore: "Explore Button",
+    enlarge: "Enlarge Button",
+    close: "Close Button",
+    fitWidth: "Fit Width",
+    actualSize: "Actual Size",
+    scrollHint: "Scroll Hint",
+    loading: "Loading",
+    errorTitle: "Error Title",
+    errorDescription: "Error Message",
+    retry: "Retry Button",
+    emptyTitle: "Empty Title",
+    emptyDescription: "Empty Message",
+    unavailable: "Missing Image",
+    chooseDevice: "Device Group",
+    screenshotRegion: "Scroll Region",
+    sample: "Sample Caption",
+}
+/** Images and content intentionally stay top-level so Framer can offer CMS field binding. */
+export const projectShowcaseControls: PropertyControls<ProjectShowcaseProps> = {
+    title: {
+        type: ControlType.String,
+        title: "Project Title",
+        defaultValue: "Orbit — A clearer view.",
+        description:
+            "**Content** · These text and image fields stay directly bindable. See the included CMS setup guide.",
+    },
+    category: {
+        type: ControlType.String,
+        title: "Category",
+        defaultValue: "WEB DESIGN / DEVELOPMENT",
+    },
+    projectLink: { type: ControlType.Link, title: "Project Link" },
+    linkLabel: {
+        type: ControlType.String,
+        title: "Link Label",
+        defaultValue: "Visit project",
+    },
+    desktopImage: {
+        type: ControlType.ResponsiveImage,
+        title: "Desktop Hero Image",
+        description:
+            "**Images** · A hero image shows completely. A full-page image is optional. Add alt text using the image input.",
+    },
+    desktopFullImage: {
+        type: ControlType.ResponsiveImage,
+        title: "Desktop Full Page",
+    },
+    tabletImage: {
+        type: ControlType.ResponsiveImage,
+        title: "Tablet Hero Image",
+    },
+    tabletFullImage: {
+        type: ControlType.ResponsiveImage,
+        title: "Tablet Full Page",
+    },
+    mobileImage: {
+        type: ControlType.ResponsiveImage,
+        title: "Mobile Hero Image",
+    },
+    mobileFullImage: {
+        type: ControlType.ResponsiveImage,
+        title: "Mobile Full Page",
+    },
+    desktopViewportHeight: {
+        type: ControlType.String,
+        title: "Desktop Height",
+        defaultValue: "100vh",
+        placeholder: "100vh",
+        description:
+            "Viewport units only, e.g. 100vh or 80vh. This controls the complete component height budget, including tabs, frame and details. Invalid or pixel values fall back to 100vh. Keep Framer’s outer layer Height on Fit Content.",
+    },
+    tabletViewportHeight: {
+        type: ControlType.String,
+        title: "Tablet Height",
+        defaultValue: "100vh",
+        placeholder: "100vh",
+        description:
+            "Enter a viewport height such as 100vh or 90dvh. Pixel heights are not used.",
+    },
+    mobileViewportHeight: {
+        type: ControlType.String,
+        title: "Mobile Height",
+        defaultValue: "100vh",
+        placeholder: "100vh",
+        description:
+            "Enter 100vh for screen height, or 100dvh to follow the visible area as mobile browser chrome changes.",
+    },
+    showSample: {
+        type: ControlType.Boolean,
+        title: "Sample Media",
+        defaultValue: true,
+        description:
+            "Original sample artwork appears only when no device has any uploaded image.",
+    },
+    initialDevice: {
+        type: ControlType.Enum,
+        title: "Start On",
+        options: ["auto", "desktop", "tablet", "mobile"],
+        optionTitles: ["Auto / Container", "Desktop", "Tablet", "Mobile"],
+        defaultValue: "auto",
+    },
+    layout: {
+        type: ControlType.Object,
+        title: "Viewport & Layout",
+        controls: {
+            viewportInset: {
+                type: ControlType.Number,
+                title: "Screen Gap",
+                defaultValue: 24,
+                min: 0,
+                max: 200,
+                unit: "px",
+                description:
+                    "Space reserved outside the component. 100vh minus this gap is the total maximum component height.",
+            },
+            desktopView: {
+                type: ControlType.Enum,
+                title: "Desktop View",
+                options: ["fit", "crop", "scroll"],
+                optionTitles: [
+                    "Complete Image · No Scroll",
+                    "Fixed Viewport · Crop",
+                    "Scroll Full Page",
+                ],
+                defaultValue: "fit",
+                description:
+                    "No scrolling by default. Scroll Full Page requires the separate Desktop Full Page image; a hero-only image never scrolls.",
+            },
+            tabletView: {
+                type: ControlType.Enum,
+                title: "Tablet View",
+                options: ["fit", "crop", "scroll"],
+                optionTitles: [
+                    "Complete Image · No Scroll",
+                    "Fixed Viewport · Crop",
+                    "Scroll Full Page",
+                ],
+                defaultValue: "fit",
+            },
+            mobileView: {
+                type: ControlType.Enum,
+                title: "Mobile View",
+                options: ["fit", "crop", "scroll"],
+                optionTitles: [
+                    "Complete Image · No Scroll",
+                    "Fixed Viewport · Crop",
+                    "Scroll Full Page",
+                ],
+                defaultValue: "fit",
+            },
+            cropPosition: {
+                type: ControlType.Enum,
+                title: "Crop Position",
+                options: ["top", "center", "bottom"],
+                optionTitles: ["Top", "Center", "Bottom"],
+                defaultValue: "top",
+                hidden: (p) =>
+                    p.desktopView !== "crop" &&
+                    p.tabletView !== "crop" &&
+                    p.mobileView !== "crop",
+            },
+            desktopWidth: {
+                type: ControlType.Number,
+                title: "Desktop Width",
+                defaultValue: 960,
+                min: 240,
+                max: 1800,
+                unit: "px",
+            },
+            tabletWidth: {
+                type: ControlType.Number,
+                title: "Tablet Width",
+                defaultValue: 440,
+                min: 180,
+                max: 1000,
+                unit: "px",
+            },
+            mobileWidth: {
+                type: ControlType.Number,
+                title: "Mobile Width",
+                defaultValue: 260,
+                min: 160,
+                max: 600,
+                unit: "px",
+            },
+            padding: {
+                type: ControlType.Number,
+                title: "Padding",
+                defaultValue: 24,
+                min: 0,
+                max: 80,
+                unit: "px",
+            },
+            radius: {
+                type: ControlType.Number,
+                title: "Canvas Corners",
+                defaultValue: 18,
+                min: 0,
+                max: 48,
+                unit: "px",
+            },
+        },
+    },
+    background: {
+        type: ControlType.Object,
+        title: "Background",
+        controls: {
+            preset: {
+                type: ControlType.Enum,
+                title: "Canvas Preset",
+                options: [
+                    "white",
+                    "warm",
+                    "lavender",
+                    "charcoal",
+                    "black",
+                    "softLavender",
+                    "purpleGlow",
+                    "neutralMist",
+                    "transparent",
+                    "customSolid",
+                    "customGradient",
+                ],
+                optionTitles: [
+                    "White",
+                    "Warm Gray",
+                    "Lavender",
+                    "Charcoal",
+                    "Black",
+                    "Soft Lavender",
+                    "Purple Glow",
+                    "Neutral Mist",
+                    "Transparent",
+                    "Custom Solid",
+                    "Custom Gradient",
+                ],
+                defaultValue: "lavender",
+            },
+            color: {
+                type: ControlType.Color,
+                title: "Color 1",
+                defaultValue: "#F2EFF8",
+                hidden: (p) =>
+                    p.preset !== "customSolid" && p.preset !== "customGradient",
+            },
+            color2: {
+                type: ControlType.Color,
+                title: "Color 2",
+                defaultValue: "#D6C9F4",
+                hidden: (p) => p.preset !== "customGradient",
+            },
+            angle: {
+                type: ControlType.Number,
+                title: "Direction",
+                defaultValue: 135,
+                min: 0,
+                max: 360,
+                unit: "°",
+                hidden: (p) => p.preset !== "customGradient",
+            },
+            textMode: {
+                type: ControlType.Enum,
+                title: "Text Color",
+                options: ["auto", "custom"],
+                optionTitles: ["Match Preset", "Custom"],
+                defaultValue: "auto",
+            },
+            text: {
+                type: ControlType.Color,
+                title: "Custom Text",
+                defaultValue: "#252033",
+                hidden: (p) => p.textMode !== "custom",
+                description:
+                    "Set text and accent colors independently. Check contrast when choosing custom backgrounds.",
+            },
+            accent: {
+                type: ControlType.Color,
+                title: "Active Button",
+                defaultValue: "#583B94",
+            },
+            accentText: {
+                type: ControlType.Color,
+                title: "Active Text",
+                defaultValue: "#FFFFFF",
+            },
+        },
+    },
+    frame: {
+        type: ControlType.Object,
+        title: "Frame",
+        controls: {
+            style: {
+                type: ControlType.Enum,
+                title: "Frame Style",
+                options: ["minimal", "browser", "device"],
+                optionTitles: ["Minimal", "Browser Window", "Simple Device"],
+                defaultValue: "browser",
+            },
+            color: {
+                type: ControlType.Color,
+                title: "Frame Color",
+                defaultValue: "#302A3E",
+            },
+            radius: {
+                type: ControlType.Number,
+                title: "Corners",
+                defaultValue: 16,
+                min: 0,
+                max: 48,
+                unit: "px",
+            },
+            borderWidth: {
+                type: ControlType.Number,
+                title: "Border",
+                defaultValue: 5,
+                min: 0,
+                max: 18,
+                unit: "px",
+            },
+            shadow: {
+                type: ControlType.BoxShadow,
+                title: "Shadow",
+                defaultValue: frameDefaults.shadow,
+            },
+            showBrowser: {
+                type: ControlType.Boolean,
+                title: "Browser Bar",
+                defaultValue: true,
+                hidden: (p) => (p.style || "browser") !== "browser",
+            },
+            browserLabel: {
+                type: ControlType.String,
+                title: "Bar Label",
+                defaultValue: "Project preview",
+                hidden: (p) =>
+                    (p.style || "browser") !== "browser" ||
+                    p.showBrowser === false,
+            },
+            chromeBackground: {
+                type: ControlType.Color,
+                title: "Bar Background",
+                defaultValue: "#F7F5FA",
+                hidden: (p) => (p.style || "browser") !== "browser",
+            },
+            chromeText: {
+                type: ControlType.Color,
+                title: "Bar Text",
+                defaultValue: "#6E657C",
+                hidden: (p) => (p.style || "browser") !== "browser",
+            },
+        },
+    },
+    navigation: {
+        type: ControlType.Object,
+        title: "Navigation",
+        controls: {
+            show: {
+                type: ControlType.Boolean,
+                title: "Show Devices",
+                defaultValue: true,
+            },
+            position: {
+                type: ControlType.Enum,
+                title: "Placement",
+                options: ["top", "bottom"],
+                optionTitles: ["Top", "Bottom"],
+                defaultValue: "top",
+            },
+            alignment: {
+                type: ControlType.Enum,
+                title: "Alignment",
+                options: ["left", "center", "right"],
+                optionTitles: ["Left", "Center", "Right"],
+                defaultValue: "center",
+            },
+            display: {
+                type: ControlType.Enum,
+                title: "Display",
+                options: ["both", "icons", "text"],
+                optionTitles: ["Icons + Text", "Icons", "Text"],
+                defaultValue: "both",
+            },
+            hideMissing: {
+                type: ControlType.Boolean,
+                title: "Hide Missing",
+                defaultValue: true,
+            },
+        },
+    },
+    viewer: {
+        type: ControlType.Object,
+        title: "Viewer",
+        controls: {
+            enabled: {
+                type: ControlType.Boolean,
+                title: "Enable Viewer",
+                defaultValue: true,
+            },
+            showDevices: {
+                type: ControlType.Boolean,
+                title: "Device Switch",
+                defaultValue: true,
+            },
+            maxWidth: {
+                type: ControlType.Number,
+                title: "Max Width",
+                defaultValue: 1280,
+                min: 320,
+                max: 1920,
+                unit: "px",
+            },
+            background: {
+                type: ControlType.Color,
+                title: "Background",
+                defaultValue: "#F2EFF8",
+            },
+            text: {
+                type: ControlType.Color,
+                title: "Text",
+                defaultValue: "#252033",
+            },
+            backdrop: {
+                type: ControlType.Color,
+                title: "Backdrop",
+                defaultValue: "rgba(12,8,20,0.86)",
+            },
+        },
+    },
+    behavior: {
+        type: ControlType.Object,
+        title: "Actions",
+        controls: {
+            clickAction: {
+                type: ControlType.Enum,
+                title: "Hero Click",
+                options: ["enlarge", "link", "none"],
+                optionTitles: ["Enlarge", "Visit Project", "None"],
+                defaultValue: "enlarge",
+            },
+            showExplore: {
+                type: ControlType.Boolean,
+                title: "Explore Button",
+                defaultValue: true,
+            },
+            showDetails: {
+                type: ControlType.Boolean,
+                title: "Project Details",
+                defaultValue: true,
+            },
+            showProjectLink: {
+                type: ControlType.Boolean,
+                title: "Project Link",
+                defaultValue: true,
+            },
+            newTab: {
+                type: ControlType.Boolean,
+                title: "Link New Tab",
+                defaultValue: true,
+            },
+            scrollHint: {
+                type: ControlType.Boolean,
+                title: "Smart Hint",
+                defaultValue: true,
+            },
+            duration: {
+                type: ControlType.Number,
+                title: "Transition",
+                defaultValue: 220,
+                min: 0,
+                max: 1000,
+                unit: "ms",
+                description:
+                    "Reduced-motion preferences are respected. Scroll gestures pass back to the page at boundaries.",
+            },
+        },
+    },
+    typography: {
+        type: ControlType.Object,
+        title: "Typography",
+        controls: {
+            title: fontControl("Project Title", 23),
+            category: fontControl("Category", 10),
+            navigation: fontControl("Device Labels", 12),
+            body: fontControl("Body / Actions", 12),
+        },
+    },
+    labels: {
+        type: ControlType.Object,
+        title: "Labels",
+        controls: Object.fromEntries(
+            Object.entries(labelDefaults).map(([key, value]) => [
+                key,
+                {
+                    type: ControlType.String,
+                    title: labelTitles[key as keyof Labels],
+                    defaultValue: value,
+                },
+            ])
+        ),
+    },
+}
+addPropertyControls(ProjectShowcase, projectShowcaseControls)

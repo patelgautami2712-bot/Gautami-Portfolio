@@ -289,15 +289,6 @@ export const KURO_CASE_STUDY = {
         image: '/assets/Y2iSieRXKG3bqMkKJsH90QKfsKc.svg',
       },
     ],
-    userJourneyIntro:
-      'The journey was planned to help potential clients explore KURO’s work, understand its services and feel confident about getting in touch.',
-    journeyStages: [
-      { stage: 'Discover', touchpoints: 'Touchpoint: Home' },
-      { stage: 'Explore', touchpoints: 'Touchpoints: Projects · Project Detail · Map' },
-      { stage: 'Understand', touchpoints: 'Touchpoints: Services · Process' },
-      { stage: 'Build Confidence', touchpoints: 'Touchpoints: About · Testimonials · FAQs' },
-      { stage: 'Enquire', touchpoints: 'Touchpoint: Contact' },
-    ],
     wireframesIntro:
       'Wireframes helped me test hierarchy, content flow and image-to-text balance before moving into visual design.',
     wireframesImage: '/assets/CMCzk6DjfJW3mMe3sMuAE6w8fH0.png',
@@ -322,6 +313,60 @@ export const KURO_CASE_STUDY = {
     takeaway: 'Design is as much about collaboration and decision-making as it is about the interface.',
   },
 };
+
+export const KURO_SHOWCASE_PAGES = [
+  {
+    id: 'home',
+    label: 'Home',
+    path: '/',
+    description: 'Landing hero, brand philosophy, featured projects, craftsmanship, process, and enquiry.',
+    scrolls: {
+      desktop: '/assets/kuro-home-scroll.png',
+    },
+  },
+  {
+    id: 'about',
+    label: 'About',
+    path: '/about',
+    description: 'Builder heritage, accountability principles, and client confidence story.',
+    scrolls: {},
+  },
+  {
+    id: 'projects',
+    label: 'Projects',
+    path: '/projects',
+    description: 'Filterable architectural portfolio grid and Melbourne project locations.',
+    scrolls: {},
+  },
+  {
+    id: 'project-detail',
+    label: 'Project Detail',
+    path: '/projects/toorak-house',
+    description: 'In-depth residence brief, materials palette, highlights, and enquiry prompt.',
+    scrolls: {},
+  },
+  {
+    id: 'services',
+    label: 'Services',
+    path: '/services',
+    description: 'Custom homes, renovations, extensions, and pre-contract capabilities.',
+    scrolls: {},
+  },
+  {
+    id: 'process',
+    label: 'Process',
+    path: '/process',
+    description: 'Step-by-step client journey from consultation through handover.',
+    scrolls: {},
+  },
+  {
+    id: 'contact',
+    label: 'Contact',
+    path: '/contact',
+    description: 'Enquiry form, consultation intake, and frequently asked questions.',
+    scrolls: {},
+  },
+];
 
 export const EASEBUS_CASE_STUDY = {
   overview: {

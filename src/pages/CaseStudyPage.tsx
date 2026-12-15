@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, Expand } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, CheckCircle2, Expand } from 'lucide-react';
 import {
   CIFER_CASE_STUDY,
   EASEBUS_CASE_STUDY,
   KURO_CASE_STUDY,
+  KURO_SHOWCASE_PAGES,
   PROJECTS,
   type ProjectSummary,
   type RoutePath,
 } from '../data/portfolio';
 import { ResilientImage } from '../components/ResilientImage';
+import { ResponsiveShowcase } from '../components/ResponsiveShowcase';
 import { Lightbox, type LightboxMedia } from '../components/Lightbox';
 
 interface CaseStudyPageProps {
@@ -79,20 +81,23 @@ export function CaseStudyPage({ projectId, onNavigate }: CaseStudyPageProps) {
           aria-label="Case study sections"
           className="flex flex-wrap items-center gap-1 lg:hidden"
         >
-          {SECTIONS.map((sec) => (
-            <button
-              key={sec.id}
-              type="button"
-              onClick={() => scrollToSection(sec.id)}
-              className={`rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
-                activeSection === sec.id
-                  ? 'bg-[#04111F] text-white'
-                  : 'text-[#5B5F63] hover:bg-[#F0F1F3] hover:text-[#04111F]'
-              }`}
-            >
-              {sec.label}
-            </button>
-          ))}
+          {SECTIONS.map((sec) => {
+            const isActive = activeSection === sec.id;
+            return (
+              <button
+                key={sec.id}
+                type="button"
+                onClick={() => scrollToSection(sec.id)}
+                className={`rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
+                  isActive
+                    ? 'bg-[#04111F] text-white'
+                    : 'text-[#5B5F63] hover:bg-[#F0F1F3] hover:text-[#04111F]'
+                }`}
+              >
+                {sec.label}
+              </button>
+            );
+          })}
         </nav>
       </div>
 
@@ -309,7 +314,7 @@ function KuroBody({
           {data.problem.body}
         </p>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {data.problem.pillars.map((pillar) => (
             <div
               key={pillar.title}
@@ -338,17 +343,20 @@ function KuroBody({
               key={card.number}
               className="rounded-2xl border border-[#E8EAED] bg-white p-6"
             >
-              <h3 className="font-display text-[18px] font-semibold text-[#04111F]">
-                {card.number}. {card.title}
+              <span className="text-[13px] font-semibold text-[#4513EB] tabular-nums">
+                {card.number}
+              </span>
+              <h3 className="mt-2 font-display text-[18px] font-semibold text-[#04111F]">
+                {card.title}
               </h3>
-              <p className="mt-3 text-[15px] leading-[1.65] text-[#5B5F63]">{card.body}</p>
+              <p className="mt-2.5 text-[15px] leading-[1.65] text-[#5B5F63]">{card.body}</p>
             </div>
           ))}
         </div>
 
         <div className="mt-6 rounded-2xl border border-[#E8EAED] bg-[#F0F1F3]/70 p-6">
-          <p className="text-[13px] font-semibold text-[#04111F]">Key Insight</p>
-          <p className="mt-2 text-[16px] leading-[1.65] text-[#04111F]">
+          <p className="text-[13px] font-semibold text-[#4513EB]">Key Insight</p>
+          <p className="mt-2 text-[16px] font-medium leading-[1.65] text-[#04111F]">
             {data.research.keyInsight}
           </p>
         </div>
@@ -377,36 +385,6 @@ function KuroBody({
                 caption={ia.label}
                 onOpen={onOpenMedia}
               />
-            ))}
-          </div>
-        </div>
-
-        {/* User Journey */}
-        <div className="mt-12">
-          <h3 className="font-display text-[20px] font-semibold text-[#04111F]">
-            User Journey
-          </h3>
-          <p className="mt-2 max-w-[68ch] text-[15px] leading-[1.65] text-[#5B5F63]">
-            {data.approach.userJourneyIntro}
-          </p>
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {data.approach.journeyStages.map((step, i) => (
-              <div
-                key={step.stage}
-                className="flex flex-col justify-between rounded-2xl border border-[#E8EAED] bg-white p-4"
-              >
-                <div>
-                  <span className="text-[12px] font-semibold text-[#4513EB] tabular-nums">
-                    0{i + 1}
-                  </span>
-                  <h4 className="mt-1 font-display text-[16px] font-semibold text-[#04111F]">
-                    {step.stage}
-                  </h4>
-                </div>
-                <p className="mt-3 text-[13px] leading-[1.5] text-[#5B5F63]">
-                  {step.touchpoints}
-                </p>
-              </div>
             ))}
           </div>
         </div>
@@ -457,15 +435,12 @@ function KuroBody({
           {data.outcome.body}
         </p>
 
-        <div className="mt-6 grid grid-cols-1 gap-5">
-          {data.outcome.images.map((img) => (
-            <MediaFigure
-              key={img.src}
-              src={img.src}
-              alt={img.alt}
-              onOpen={onOpenMedia}
-            />
-          ))}
+        <div className="mt-8">
+          <ResponsiveShowcase
+            title="KURO — Bespoke Builds. Custom Crafted."
+            category="WEB DESIGN / RESPONSIVE SYSTEM"
+            defaultPages={KURO_SHOWCASE_PAGES}
+          />
         </div>
       </section>
 
@@ -478,7 +453,7 @@ function KuroBody({
           {data.reflection.body}
         </p>
         <div className="mt-6 rounded-2xl border border-[#E8EAED] bg-[#F0F1F3]/70 p-6">
-          <p className="text-[13px] font-semibold text-[#04111F]">Key takeaway</p>
+          <p className="text-[13px] font-semibold text-[#4513EB]">Key takeaway</p>
           <p className="mt-1.5 text-[16px] font-medium text-[#04111F]">
             {data.reflection.takeaway}
           </p>
@@ -550,7 +525,7 @@ function EaseBusBody({
         </div>
 
         <div className="mt-6 rounded-2xl border border-[#E8EAED] bg-[#F0F1F3]/70 p-6">
-          <p className="text-[13px] font-semibold text-[#04111F]">Design Question</p>
+          <p className="text-[13px] font-semibold text-[#4513EB]">Design Question</p>
           <p className="mt-1.5 font-display text-[18px] font-medium leading-[1.45] text-[#04111F]">
             {data.problem.designQuestion}
           </p>
@@ -579,9 +554,9 @@ function EaseBusBody({
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-12">
-          <div className="rounded-2xl border border-[#E8EAED] bg-[#04111F] p-6 text-white md:col-span-5">
-            <p className="text-[13px] font-medium text-white/70">Key Insight</p>
-            <p className="mt-2 font-display text-[20px] font-semibold leading-[1.35]">
+          <div className="rounded-2xl bg-[#04111F] p-6 text-white md:col-span-5">
+            <p className="text-[13px] font-semibold text-white/70">Key Insight</p>
+            <p className="mt-2.5 font-display text-[20px] font-semibold leading-[1.35]">
               {data.research.keyInsight}
             </p>
           </div>
@@ -619,7 +594,7 @@ function EaseBusBody({
               key={p.number}
               className="rounded-2xl border border-[#E8EAED] bg-white p-5"
             >
-              <span className="text-[12px] font-semibold text-[#4513EB] tabular-nums">
+              <span className="text-[13px] font-semibold text-[#4513EB] tabular-nums">
                 {p.number}
               </span>
               <h4 className="mt-1.5 font-display text-[17px] font-semibold text-[#04111F]">
@@ -669,10 +644,16 @@ function EaseBusBody({
               key={h.title}
               className="rounded-2xl border border-[#E8EAED] bg-white p-5"
             >
-              <h3 className="font-display text-[17px] font-semibold text-[#04111F]">
-                {h.title}
-              </h3>
-              <p className="mt-1.5 text-[14px] leading-[1.6] text-[#5B5F63]">
+              <div className="flex items-center gap-2">
+                <CheckCircle2
+                  className="h-4 w-4 shrink-0 text-[#4513EB]"
+                  aria-hidden="true"
+                />
+                <h3 className="font-display text-[17px] font-semibold text-[#04111F]">
+                  {h.title}
+                </h3>
+              </div>
+              <p className="mt-2 text-[14px] leading-[1.6] text-[#5B5F63]">
                 {h.description}
               </p>
             </div>
@@ -760,7 +741,10 @@ function CiferBody({
             </h3>
             <ul className="mt-3 space-y-2.5 text-[15px] leading-[1.6] text-[#5B5F63]">
               {data.research.primaryPoints.map((pt) => (
-                <li key={pt}>· {pt}</li>
+                <li key={pt} className="flex items-start gap-2.5">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#4513EB]" />
+                  <span>{pt}</span>
+                </li>
               ))}
             </ul>
           </div>
@@ -771,7 +755,10 @@ function CiferBody({
             </h3>
             <ul className="mt-3 space-y-2.5 text-[15px] leading-[1.6] text-[#5B5F63]">
               {data.research.secondaryPoints.map((pt) => (
-                <li key={pt}>· {pt}</li>
+                <li key={pt} className="flex items-start gap-2.5">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#4513EB]" />
+                  <span>{pt}</span>
+                </li>
               ))}
             </ul>
           </div>
@@ -783,14 +770,17 @@ function CiferBody({
           </h3>
           <ul className="mt-3 grid grid-cols-1 gap-2.5 text-[15px] leading-[1.6] text-[#5B5F63] sm:grid-cols-2">
             {data.research.themes.map((theme) => (
-              <li key={theme}>· {theme}</li>
+              <li key={theme} className="flex items-start gap-2.5">
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#4513EB]" />
+                <span>{theme}</span>
+              </li>
             ))}
           </ul>
         </div>
 
         <div className="mt-6 rounded-2xl border border-[#E8EAED] bg-[#F0F1F3]/70 p-6">
-          <p className="text-[13px] font-semibold text-[#04111F]">Research Takeaway</p>
-          <p className="mt-2 text-[16px] leading-[1.65] text-[#04111F]">
+          <p className="text-[13px] font-semibold text-[#4513EB]">Research Takeaway</p>
+          <p className="mt-2 text-[16px] font-medium leading-[1.65] text-[#04111F]">
             {data.research.takeaway}
           </p>
           <a
@@ -845,7 +835,7 @@ function CiferBody({
               key={feat}
               className="rounded-2xl border border-[#E8EAED] bg-white p-5"
             >
-              <span className="text-[12px] font-semibold text-[#4513EB] tabular-nums">
+              <span className="text-[13px] font-semibold text-[#4513EB] tabular-nums">
                 0{idx + 1}
               </span>
               <p className="mt-1.5 text-[15px] font-medium text-[#04111F]">{feat}</p>
