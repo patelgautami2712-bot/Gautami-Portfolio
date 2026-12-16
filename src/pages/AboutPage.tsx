@@ -162,10 +162,10 @@ export function AboutPage({ onContactClick }: AboutPageProps) {
           {EXPERIENCES.map((exp) => (
             <article
               key={exp.id}
-              className="flex flex-col justify-between rounded-[20px] border border-[#E8EAED] bg-white p-6 transition-colors duration-150 hover:border-[#D4D4D4]"
+              className="flex flex-col justify-between rounded-[20px] bg-[#F0F1F3] p-6"
             >
               <div>
-                <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border border-[#E8EAED] bg-[#FAFAFA] p-2">
+                <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl bg-[#FAFAFA] p-2">
                   <ResilientImage
                     src={exp.logo}
                     alt={`${exp.company} logo`}

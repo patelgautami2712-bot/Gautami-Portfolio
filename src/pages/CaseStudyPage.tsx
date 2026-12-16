@@ -121,7 +121,7 @@ export function CaseStudyPage({ projectId, onNavigate }: CaseStudyPageProps) {
       </header>
 
       {/* Hero Visual */}
-      <div className="mt-8 overflow-hidden rounded-[20px] border border-[#E8EAED] bg-white">
+      <div className="mt-8 overflow-hidden rounded-[20px] bg-[#F0F1F3]">
         <button
           type="button"
           onClick={() => openMedia(project.image, project.imageAlt, project.title)}
@@ -144,7 +144,7 @@ export function CaseStudyPage({ projectId, onNavigate }: CaseStudyPageProps) {
         </button>
 
         {/* 4-column Metadata Bar */}
-        <dl className="grid grid-cols-2 gap-6 border-t border-[#E8EAED] bg-[#FAFAFA] px-6 py-5 sm:grid-cols-4 sm:px-8">
+        <dl className="grid grid-cols-2 gap-6 border-t border-[#E8EAED] bg-[#F0F1F3] px-6 py-5 sm:grid-cols-4 sm:px-8">
           <div>
             <dt className="text-[12px] font-medium text-[#717880]">Role</dt>
             <dd className="mt-1 text-[14px] font-semibold text-[#04111F]">{project.role}</dd>
@@ -216,7 +216,7 @@ export function CaseStudyPage({ projectId, onNavigate }: CaseStudyPageProps) {
               key={item.id}
               type="button"
               onClick={() => onNavigate(item.slug)}
-              className="group flex flex-col overflow-hidden rounded-[20px] border border-[#E8EAED] bg-white text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D4D4D4] hover:shadow-[0_10px_26px_rgba(4,17,31,0.06)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4513EB]"
+              className="group flex flex-col overflow-hidden rounded-[20px] bg-[#F0F1F3] text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_26px_rgba(4,17,31,0.06)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4513EB]"
             >
               <div className="aspect-[16/10] w-full overflow-hidden bg-[#F0F1F3]">
                 <ResilientImage
@@ -258,7 +258,7 @@ interface MediaTriggerProps {
 
 function MediaFigure({ src, alt, caption, onOpen }: MediaTriggerProps) {
   return (
-    <figure className="overflow-hidden rounded-[16px] border border-[#E8EAED] bg-white">
+    <figure className="overflow-hidden rounded-[16px] bg-[#F0F1F3]">
       <button
         type="button"
         onClick={() => onOpen(src, alt, caption || alt)}
@@ -320,7 +320,7 @@ function KuroBody({
           {data.problem.pillars.map((pillar) => (
             <div
               key={pillar.title}
-              className="rounded-2xl border border-[#E8EAED] bg-white p-5"
+              className="rounded-2xl bg-[#F0F1F3] p-5"
             >
               <h3 className="font-display text-[17px] font-semibold text-[#04111F]">
                 {pillar.title}
@@ -343,7 +343,7 @@ function KuroBody({
           {data.research.cards.map((card) => (
             <div
               key={card.number}
-              className="rounded-2xl border border-[#E8EAED] bg-white p-6"
+              className="rounded-2xl bg-[#F0F1F3] p-6"
             >
               <span className="text-[13px] font-semibold text-[#4513EB] tabular-nums">
                 {card.number}
@@ -356,7 +356,7 @@ function KuroBody({
           ))}
         </div>
 
-        <div className="mt-6 rounded-2xl border border-[#E8EAED] bg-[#F0F1F3]/70 p-6">
+        <div className="mt-6 rounded-2xl bg-[#F0F1F3] p-6">
           <p className="text-[13px] font-semibold text-[#4513EB]">Key Insight</p>
           <p className="mt-2 text-[16px] font-medium leading-[1.65] text-[#04111F]">
             {data.research.keyInsight}
@@ -457,7 +457,7 @@ function KuroBody({
         <p className="mt-4 max-w-[68ch] text-[16px] leading-[1.7] text-[#3B4248]">
           {data.reflection.body}
         </p>
-        <div className="mt-6 rounded-2xl border border-[#E8EAED] bg-[#F0F1F3]/70 p-6">
+        <div className="mt-6 rounded-2xl bg-[#F0F1F3] p-6">
           <p className="text-[13px] font-semibold text-[#4513EB]">Key takeaway</p>
           <p className="mt-1.5 text-[16px] font-medium text-[#04111F]">
             {data.reflection.takeaway}
@@ -517,7 +517,7 @@ function EaseBusBody({
           {data.problem.challenges.map((ch) => (
             <div
               key={ch.title}
-              className="rounded-2xl border border-[#E8EAED] bg-white p-5"
+              className="rounded-2xl bg-[#F0F1F3] p-5"
             >
               <h4 className="font-display text-[17px] font-semibold text-[#04111F]">
                 {ch.title}
@@ -529,7 +529,7 @@ function EaseBusBody({
           ))}
         </div>
 
-        <div className="mt-6 rounded-2xl border border-[#E8EAED] bg-[#F0F1F3]/70 p-6">
+        <div className="mt-6 rounded-2xl bg-[#F0F1F3] p-6">
           <p className="text-[13px] font-semibold text-[#4513EB]">Design Question</p>
           <p className="mt-1.5 font-display text-[18px] font-medium leading-[1.45] text-[#04111F]">
             {data.problem.designQuestion}
@@ -566,7 +566,7 @@ function EaseBusBody({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#E8EAED] bg-white p-6 md:col-span-7">
+          <div className="rounded-2xl bg-[#F0F1F3] p-6 md:col-span-7">
             <p className="text-[13px] font-semibold text-[#04111F]">What I Found</p>
             <p className="mt-2 text-[15px] leading-[1.65] text-[#5B5F63]">
               {data.research.whatIFound}
@@ -597,7 +597,7 @@ function EaseBusBody({
           {data.approach.principles.map((p) => (
             <div
               key={p.number}
-              className="rounded-2xl border border-[#E8EAED] bg-white p-5"
+              className="rounded-2xl bg-[#F0F1F3] p-5"
             >
               <span className="text-[13px] font-semibold text-[#4513EB] tabular-nums">
                 {p.number}
@@ -647,7 +647,7 @@ function EaseBusBody({
           {data.outcome.highlights.map((h) => (
             <div
               key={h.title}
-              className="rounded-2xl border border-[#E8EAED] bg-white p-5"
+              className="rounded-2xl bg-[#F0F1F3] p-5"
             >
               <div className="flex items-center gap-2">
                 <CheckCircle2
@@ -720,7 +720,7 @@ function CiferBody({
           {data.problem.pillars.map((pillar) => (
             <div
               key={pillar.title}
-              className="rounded-2xl border border-[#E8EAED] bg-white p-5"
+              className="rounded-2xl bg-[#F0F1F3] p-5"
             >
               <h3 className="font-display text-[17px] font-semibold text-[#04111F]">
                 {pillar.title}
@@ -740,7 +740,7 @@ function CiferBody({
         </h2>
 
         <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2">
-          <div className="rounded-2xl border border-[#E8EAED] bg-white p-6">
+          <div className="rounded-2xl bg-[#F0F1F3] p-6">
             <h3 className="font-display text-[18px] font-semibold text-[#04111F]">
               Primary Research
             </h3>
@@ -754,7 +754,7 @@ function CiferBody({
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-[#E8EAED] bg-white p-6">
+          <div className="rounded-2xl bg-[#F0F1F3] p-6">
             <h3 className="font-display text-[18px] font-semibold text-[#04111F]">
               Secondary Research
             </h3>
@@ -769,7 +769,7 @@ function CiferBody({
           </div>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-[#E8EAED] bg-white p-6">
+        <div className="mt-6 rounded-2xl bg-[#F0F1F3] p-6">
           <h3 className="font-display text-[18px] font-semibold text-[#04111F]">
             Key Research Themes
           </h3>
@@ -783,7 +783,7 @@ function CiferBody({
           </ul>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-[#E8EAED] bg-[#F0F1F3]/70 p-6">
+        <div className="mt-6 rounded-2xl bg-[#F0F1F3] p-6">
           <p className="text-[13px] font-semibold text-[#4513EB]">Research Takeaway</p>
           <p className="mt-2 text-[16px] font-medium leading-[1.65] text-[#04111F]">
             {data.research.takeaway}
@@ -838,7 +838,7 @@ function CiferBody({
           {data.outcome.features.map((feat, idx) => (
             <div
               key={feat}
-              className="rounded-2xl border border-[#E8EAED] bg-white p-5"
+              className="rounded-2xl bg-[#F0F1F3] p-5"
             >
               <span className="text-[13px] font-semibold text-[#4513EB] tabular-nums">
                 0{idx + 1}

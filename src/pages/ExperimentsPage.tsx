@@ -82,7 +82,7 @@ export function ExperimentsPage() {
             <button
               type="button"
               onClick={() => setLightboxIndex(idx)}
-              className="relative w-full overflow-hidden rounded-[20px] border border-[#E8EAED] bg-white text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D4D4D4] hover:shadow-[0_10px_26px_rgba(4,17,31,0.06)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4513EB]"
+              className="relative w-full overflow-hidden rounded-[20px] bg-[#F0F1F3] text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_26px_rgba(4,17,31,0.06)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4513EB]"
             >
               <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#F0F1F3]">
                 <ResilientImage

@@ -39,7 +39,7 @@ export function Footer({ onNavigate }: FooterProps) {
           {/* Identity column */}
           <div className="md:col-span-5">
             <div className="flex items-start gap-4">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#E8EAED] bg-white p-1">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#F0F1F3] p-1">
                 <ResilientImage
                   src={PORTFOLIO_PROFILE.footerAvatar}
                   alt="Cartoon dinosaur study illustration"

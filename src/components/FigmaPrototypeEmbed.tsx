@@ -31,9 +31,9 @@ export function FigmaPrototypeEmbed({
   }, [expanded]);
 
   return (
-    <div className="overflow-hidden rounded-[20px] border border-[#E8EAED] bg-white">
+    <div className="overflow-hidden rounded-[20px] bg-[#F0F1F3]">
       {/* Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8EAED] bg-[#FAFAFA] px-5 py-3.5 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8EAED] bg-[#F0F1F3] px-5 py-3.5 sm:px-6">
         <div className="flex items-center gap-2.5">
           <span
             aria-hidden="true"

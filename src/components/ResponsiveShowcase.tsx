@@ -281,7 +281,7 @@ export function ResponsiveShowcase({
   return (
     <section
       aria-label={`${title} interactive responsive showcase`}
-      className="w-full overflow-hidden rounded-[20px] border border-[#E8EAED] bg-[#F0F1F3]/80 text-[#04111F]"
+      className="w-full overflow-hidden rounded-[20px] bg-[#F0F1F3] text-[#04111F]"
     >
       {/* Top Toolbar: Input Scrolls + Desktop/Tablet/Mobile Switcher + Expand */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-5 pb-3 sm:px-6 sm:pt-6">

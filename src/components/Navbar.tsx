@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { PORTFOLIO_PROFILE, type RoutePath } from '../data/portfolio';
 
 interface NavbarProps {
@@ -79,9 +79,15 @@ export function Navbar({ currentPath, onNavigate, onContactClick }: NavbarProps)
               setMobileOpen(false);
               onContactClick();
             }}
-            className="hidden sm:inline-flex shrink-0 whitespace-nowrap items-center justify-center rounded-full bg-[#04111F] px-4 py-2 text-[13px] font-medium text-white transition-all duration-150 hover:bg-[#4513EB] active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4513EB]"
+            className="group hidden sm:inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center rounded-full bg-[#04111F] px-4 py-2 text-[13px] font-medium text-white transition-all duration-200 ease-out hover:bg-[#0B1A2B] hover:pr-2 focus-visible:bg-[#0B1A2B] focus-visible:pr-2 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4513EB]"
           >
-            Get in touch
+            <span>Get in touch</span>
+            <span
+              aria-hidden="true"
+              className="flex h-6 w-0 items-center justify-center overflow-hidden rounded-full bg-white text-[#04111F] opacity-0 transition-all duration-200 ease-out group-hover:ml-2 group-hover:w-6 group-hover:opacity-100 group-focus-visible:ml-2 group-focus-visible:w-6 group-focus-visible:opacity-100"
+            >
+              <ArrowUpRight className="h-3 w-3 shrink-0" />
+            </span>
           </button>
 
           <button

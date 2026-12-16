@@ -173,9 +173,9 @@ export function BeforeAfterSlider({
   );
 
   return (
-    <figure className="overflow-hidden rounded-[20px] border border-[#E8EAED] bg-white">
+    <figure className="overflow-hidden rounded-[20px] bg-[#F0F1F3]">
       {/* Top Bar: Quick Jump Pills + Expand */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8EAED] bg-[#F0F1F3]/60 px-4 py-3 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8EAED] bg-[#F0F1F3] px-4 py-3 sm:px-5">
         <div
           role="group"
           aria-label="Quick comparison presets"

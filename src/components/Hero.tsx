@@ -65,18 +65,35 @@ export function Hero({ onNavigate, onContactClick }: HeroProps) {
               onClick={() =>
                 onNavigate('/case-studies/bringing-clarity-to-construction')
               }
-              className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-full bg-[#04111F] px-4.5 py-2.5 text-[14px] font-medium text-white transition-all duration-150 hover:bg-[#4513EB] active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4513EB] lg:px-5"
+              className="group inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center rounded-full bg-[#04111F] px-5 py-2.5 text-[14px] font-medium text-white transition-all duration-200 ease-out hover:bg-[#0B1A2B] hover:pr-4 focus-visible:bg-[#0B1A2B] focus-visible:pr-4 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4513EB]"
             >
               <span>My latest work</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              <span
+                aria-hidden="true"
+                className="flex h-4 w-0 items-center justify-center overflow-hidden opacity-0 transition-all duration-200 ease-out group-hover:ml-2 group-hover:w-4 group-hover:opacity-100 group-focus-visible:ml-2 group-focus-visible:w-4 group-focus-visible:opacity-100"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="h-4 w-4 shrink-0 scale-75 transition-transform duration-200 ease-out group-hover:scale-100 group-focus-visible:scale-100"
+                >
+                  <path d="M12 2.5C12.9 8.1 15.9 11.1 21.5 12C15.9 12.9 12.9 15.9 12 21.5C11.1 15.9 8.1 12.9 2.5 12C8.1 11.1 11.1 8.1 12 2.5Z" />
+                </svg>
+              </span>
             </button>
 
             <button
               type="button"
               onClick={onContactClick}
-              className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center justify-center rounded-full border border-[#E8EAED] bg-[#F0F1F3] px-4.5 py-2.5 text-[14px] font-medium text-[#04111F] transition-colors duration-150 hover:bg-[#E8EAED] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4513EB] lg:px-5"
+              className="group inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center rounded-full bg-[#F0F1F3] px-5 py-2.5 text-[14px] font-medium text-[#04111F] transition-all duration-200 ease-out hover:bg-[#E7E8EC] hover:pr-2.5 focus-visible:bg-[#E7E8EC] focus-visible:pr-2.5 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4513EB]"
             >
-              Get in touch
+              <span>Get in touch</span>
+              <span
+                aria-hidden="true"
+                className="flex h-7 w-0 items-center justify-center overflow-hidden rounded-full bg-[#04111F] text-white opacity-0 transition-all duration-200 ease-out group-hover:ml-2.5 group-hover:w-7 group-hover:opacity-100 group-focus-visible:ml-2.5 group-focus-visible:w-7 group-focus-visible:opacity-100"
+              >
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+              </span>
             </button>
           </div>
         </div>
