@@ -11,6 +11,8 @@ import {
 } from '../data/portfolio';
 import { ResilientImage } from '../components/ResilientImage';
 import { ResponsiveShowcase } from '../components/ResponsiveShowcase';
+import { FigmaPrototypeEmbed } from '../components/FigmaPrototypeEmbed';
+import { BeforeAfterSlider } from '../components/BeforeAfterSlider';
 import { Lightbox, type LightboxMedia } from '../components/Lightbox';
 
 interface CaseStudyPageProps {
@@ -376,16 +378,19 @@ function KuroBody({
           <p className="mt-2 max-w-[68ch] text-[15px] leading-[1.65] text-[#5B5F63]">
             {data.approach.iaIntro}
           </p>
-          <div className="mt-5 grid grid-cols-1 gap-5">
-            {data.approach.iaDiagrams.map((ia) => (
-              <MediaFigure
-                key={ia.label}
-                src={ia.image}
-                alt={ia.label}
-                caption={ia.label}
-                onOpen={onOpenMedia}
-              />
-            ))}
+          <div className="mt-5">
+            <BeforeAfterSlider
+              before={{
+                image: data.approach.iaDiagrams[0].image,
+                label: 'Initial Information architecture',
+                alt: 'KURO Initial Information architecture diagram',
+              }}
+              after={{
+                image: data.approach.iaDiagrams[1].image,
+                label: 'Revised Information Architecture',
+                alt: 'KURO Revised Information Architecture diagram',
+              }}
+            />
           </div>
         </div>
 
@@ -848,6 +853,14 @@ function CiferBody({
             src={data.outcome.finalImage}
             alt="CIFER final personal finance dashboard screens"
             onOpen={onOpenMedia}
+          />
+        </div>
+
+        <div className="mt-8">
+          <FigmaPrototypeEmbed
+            title="Cifer Interactive Prototype"
+            embedUrl={data.outcome.prototypeEmbedUrl}
+            prototypeUrl={data.outcome.prototypeUrl}
           />
         </div>
       </section>

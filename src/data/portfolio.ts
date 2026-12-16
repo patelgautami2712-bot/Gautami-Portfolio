@@ -522,6 +522,10 @@ export const CIFER_CASE_STUDY = {
       'Income and cash-flow tracking.',
     ],
     finalImage: '/assets/CCnRIltkxF6gNqEFIo9C4B8u03o.png',
+    prototypeUrl:
+      'https://www.figma.com/proto/xXLeF61jHz7LXFXKUJNHYI/Cifer-Portfolio?node-id=1-764&p=f&viewport=40%2C116%2C0.15&t=t3bHVmyAeYA8RTtj-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=1%3A2773&page-id=0%3A1',
+    prototypeEmbedUrl:
+      'https://embed.figma.com/proto/xXLeF61jHz7LXFXKUJNHYI/Cifer-Portfolio?node-id=1-764&p=f&viewport=40%2C116%2C0.15&t=t3bHVmyAeYA8RTtj-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=1%3A2773&page-id=0%3A1&embed-host=share',
   },
   reflection: {
     heading: 'Designing for Awareness, Not Just Tracking',
