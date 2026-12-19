@@ -38,13 +38,38 @@ export interface ExperienceItem {
   logo: string;
 }
 
+/**
+ * Paste your public Google Drive PDF share link here to open your resume in
+ * Google Drive's native PDF viewer (in a new tab).
+ * Accepts any standard share URL (e.g. /file/d/FILE_ID/view?usp=sharing).
+ * While empty, falls back to the local PDF copy.
+ */
+export const RESUME_GOOGLE_DRIVE_URL = '';
+
+const FALLBACK_RESUME_URL = '/assets/GAUTAMI_PATEL_RESUME.pdf';
+
+function resolveResumeUrl(driveUrl: string): string {
+  const trimmed = driveUrl.trim();
+  if (!trimmed) return FALLBACK_RESUME_URL;
+
+  const fileIdMatch =
+    trimmed.match(/\/file\/d\/([^/?#]+)/) ??
+    trimmed.match(/[?&]id=([^&#]+)/);
+
+  if (fileIdMatch?.[1]) {
+    return `https://drive.google.com/file/d/${fileIdMatch[1]}/view`;
+  }
+
+  return trimmed;
+}
+
 export const PORTFOLIO_PROFILE = {
   name: 'Gautami Patel',
   tagline:
     'Product Designer focused on strategy, functional design, and meaningful digital experiences.',
   email: 'patelgautami2712@gmail.com',
   phone: '+91 7219365148',
-  resumeUrl: '/assets/aistudio/GAUTAMI_PATEL_RESUME_95231ffe.pdf',
+  resumeUrl: resolveResumeUrl(RESUME_GOOGLE_DRIVE_URL),
   linkedinUrl: 'https://www.linkedin.com/in/gautamipatel15',
   behanceUrl: 'https://www.behance.net/gautamipatel',
   dinoImage: '/assets/idS5Yr4b5z00LifiOgtvkIaX3bw.png',
