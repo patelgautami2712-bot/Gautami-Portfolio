@@ -47,19 +47,19 @@ export function Hero({ onNavigate, onContactClick }: HeroProps) {
   };
 
   return (
-    <section className="mx-auto max-w-[1280px] px-5 py-10 sm:px-8 sm:py-12 md:py-14 lg:px-12 lg:py-16">
-      <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12 md:gap-6 lg:gap-10 xl:gap-12">
+    <section className="mx-auto max-w-[1280px] px-5 pt-5 pb-7 sm:px-8 sm:pt-6 sm:pb-8 md:pt-7 md:pb-10 lg:px-12 lg:pt-8 lg:pb-11">
+      <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12 md:items-stretch md:gap-8 lg:gap-10">
         {/* Left column: Introduction & CTA */}
-        <div className="md:col-span-6">
-          <h1 className="font-display text-[36px] font-semibold leading-[1.12] tracking-tight text-[#04111F] sm:text-[40px] md:text-[42px] lg:text-[50px] xl:text-[52px] [text-wrap:balance]">
+        <div className="md:col-span-7 flex flex-col justify-center">
+          <h1 className="font-display text-[34px] font-semibold leading-[1.06] tracking-tight text-[#04111F] sm:text-[38px] md:text-[42px] lg:text-[48px] xl:text-[52px] [text-wrap:balance]">
             {PORTFOLIO_PROFILE.name}
           </h1>
 
-          <p className="mt-3.5 max-w-[46ch] text-[15px] leading-[1.6] text-[#5B5F63] sm:text-[16px] md:mt-4 lg:text-[18px] [text-wrap:balance]">
+          <p className="mt-3 max-w-[46ch] text-[15px] leading-[1.55] text-[#5B5F63] sm:text-[16px] md:mt-3.5 lg:text-[18px] [text-wrap:balance]">
             {PORTFOLIO_PROFILE.tagline}
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-2.5 md:mt-7 lg:gap-3">
+          <div className="mt-5 flex flex-wrap items-center gap-2.5 md:mt-6 lg:gap-3">
             <button
               type="button"
               onClick={() =>
@@ -98,28 +98,28 @@ export function Hero({ onNavigate, onContactClick }: HeroProps) {
           </div>
         </div>
 
-        {/* Right column: Interactive Dinosaur Study Illustration */}
-        <div className="flex flex-col items-center md:col-span-6 md:items-end">
+        {/* Right column: Interactive Dinosaur Study Illustration matched to left block height */}
+        <div className="relative flex flex-col items-center md:col-span-5 md:items-end">
           <div
             ref={stageRef}
             onPointerEnter={() => setIsHovered(true)}
             onPointerMove={handlePointerMove}
             onPointerLeave={handlePointerLeave}
-            className="relative flex w-full max-w-[300px] flex-col items-center sm:max-w-[340px] md:max-w-[320px] lg:max-w-[410px] xl:max-w-[460px]"
+            className="relative flex flex-col items-center md:absolute md:inset-y-0 md:right-0 md:items-end"
           >
             {/* Interactive speech bubble triggered on click */}
             <div
               aria-live="polite"
-              className={`pointer-events-none absolute -top-2 right-2 z-20 rounded-xl bg-[#04111F] px-3.5 py-2 text-[13px] font-medium text-white shadow-md transition-all duration-200 md:right-4 lg:right-8 ${
+              className={`pointer-events-none absolute -top-2 right-0 z-20 whitespace-nowrap rounded-xl bg-[#04111F] px-3.5 py-2 text-[13px] font-medium text-white shadow-md transition-all duration-200 md:top-2 md:right-full md:mr-3 ${
                 noteIndex !== null
                   ? 'translate-y-0 opacity-100 scale-100'
-                  : 'translate-y-2 opacity-0 scale-95'
+                  : 'translate-y-2 opacity-0 scale-95 md:translate-y-0 md:translate-x-2'
               }`}
             >
               {noteIndex !== null ? DINO_NOTES[noteIndex] : ''}
               <span
                 aria-hidden="true"
-                className="absolute -bottom-1.5 left-6 h-3 w-3 rotate-45 bg-[#04111F]"
+                className="absolute -bottom-1.5 left-6 h-3 w-3 rotate-45 bg-[#04111F] md:top-3.5 md:bottom-auto md:left-auto md:-right-1.5"
               />
             </div>
 
@@ -128,13 +128,14 @@ export function Hero({ onNavigate, onContactClick }: HeroProps) {
               onClick={handleDinoClick}
               onAnimationEnd={() => setIsHopping(false)}
               aria-label="Interactive dinosaur working at a study desk — click to interact"
-              className={`group relative block w-full cursor-pointer rounded-3xl p-1.5 md:p-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4513EB] ${
+              className={`group relative flex h-full items-center justify-center cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4513EB] ${
                 isHopping ? 'animate-dino-hop' : ''
               }`}
             >
               <div
+                className="flex h-full items-center justify-center"
                 style={{
-                  transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translate3d(${tilt.tx}px, ${tilt.ty}px, 0) scale(${isHovered ? 1.02 : 1})`,
+                  transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translate3d(${tilt.tx}px, ${tilt.ty}px, 0) scale(${isHovered ? 1.03 : 1})`,
                   transition: isHovered
                     ? 'transform 120ms ease-out'
                     : 'transform 320ms cubic-bezier(0.16, 1, 0.3, 1)',
@@ -143,12 +144,12 @@ export function Hero({ onNavigate, onContactClick }: HeroProps) {
                 <ResilientImage
                   src="/assets/aistudio/Cartoon_Dinosaur_Study_Setup_f7669e77.png"
                   alt="Cartoon dinosaur wearing glasses and headphones, working on a laptop surrounded by books, camera, water bottle, and sketchbook"
-                  className="mx-auto max-h-[240px] w-auto object-contain mix-blend-multiply sm:max-h-[270px] md:max-h-[260px] lg:max-h-[330px] xl:max-h-[360px]"
+                  className="max-h-[180px] w-auto object-contain mix-blend-multiply sm:max-h-[200px] md:h-full md:max-h-none"
                 />
               </div>
             </button>
 
-            <p className="mt-1 text-center text-[12px] font-medium text-[#717880] transition-colors">
+            <p className="mt-1.5 text-center text-[11.5px] font-medium whitespace-nowrap text-[#717880] transition-colors md:absolute md:top-full md:right-0 md:mt-1 md:text-right">
               {noteIndex !== null
                 ? 'Click again for another note'
                 : 'Click the dino · Move cursor to tilt'}

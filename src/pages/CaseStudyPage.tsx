@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, CheckCircle2, Expand } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Expand } from 'lucide-react';
 import {
   CIFER_CASE_STUDY,
   EASEBUS_CASE_STUDY,
@@ -67,107 +67,100 @@ export function CaseStudyPage({ projectId, onNavigate }: CaseStudyPageProps) {
   };
 
   return (
-    <main className="mx-auto max-w-[1280px] px-5 pt-8 pb-8 sm:px-8 sm:pt-12 lg:px-12">
-      {/* Top breadcrumb + mobile section strip */}
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#E8EAED] pb-4">
-        <button
-          type="button"
-          onClick={() => onNavigate('/')}
-          className="inline-flex min-h-[40px] items-center gap-2 text-[14px] font-medium text-[#5B5F63] transition-colors hover:text-[#04111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4513EB]"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Projects</span>
-        </button>
+    <main className="mx-auto max-w-[1280px] px-5 pt-6 pb-8 sm:px-8 sm:pt-8 lg:px-12">
+      {/* Mobile section strip */}
+      <nav
+        aria-label="Case study sections"
+        className="mb-5 flex flex-wrap items-center gap-1 border-b border-[#E8EAED] pb-3 lg:hidden"
+      >
+        {SECTIONS.map((sec) => {
+          const isActive = activeSection === sec.id;
+          return (
+            <button
+              key={sec.id}
+              type="button"
+              onClick={() => scrollToSection(sec.id)}
+              className={`rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
+                isActive
+                  ? 'bg-[#04111F] text-white'
+                  : 'text-[#5B5F63] hover:bg-[#F0F1F3] hover:text-[#04111F]'
+              }`}
+            >
+              {sec.label}
+            </button>
+          );
+        })}
+      </nav>
 
-        <nav
-          aria-label="Case study sections"
-          className="flex flex-wrap items-center gap-1 lg:hidden"
-        >
-          {SECTIONS.map((sec) => {
-            const isActive = activeSection === sec.id;
-            return (
-              <button
-                key={sec.id}
-                type="button"
-                onClick={() => scrollToSection(sec.id)}
-                className={`rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
-                  isActive
-                    ? 'bg-[#04111F] text-white'
-                    : 'text-[#5B5F63] hover:bg-[#F0F1F3] hover:text-[#04111F]'
-                }`}
-              >
-                {sec.label}
-              </button>
-            );
-          })}
-        </nav>
-      </div>
+      {/* Compact Side-by-Side Intro: Info Left, Image Right */}
+      <header className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-stretch md:gap-8 lg:gap-12">
+        <div className="flex flex-col justify-end md:col-span-6">
+          <div className="flex items-center gap-2 text-[13px] font-medium text-[#717880] tabular-nums">
+            <span>{project.client}</span>
+            <span aria-hidden="true">·</span>
+            <span>{project.year}</span>
+          </div>
 
-      {/* Case Study Header */}
-      <header className="max-w-4xl">
-        <div className="flex items-center gap-2 text-[14px] font-medium text-[#717880] tabular-nums">
-          <span>{project.client}</span>
-          <span aria-hidden="true">·</span>
-          <span>{project.year}</span>
+          <h1 className="mt-2 font-display text-[28px] font-semibold leading-[1.12] tracking-tight text-[#04111F] sm:text-[34px] lg:text-[40px] [text-wrap:balance]">
+            {project.title}
+          </h1>
+
+          <p className="mt-3 max-w-[54ch] text-[15px] leading-[1.55] text-[#5B5F63] sm:text-[16px]">
+            {project.summary}
+          </p>
+
+          {/* Compact 4-column Metadata Row */}
+          <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-[#E8EAED] pt-4 sm:grid-cols-4">
+            <div>
+              <dt className="text-[12px] font-medium text-[#717880]">Role</dt>
+              <dd className="mt-0.5 text-[13.5px] font-semibold text-[#04111F]">{project.role}</dd>
+            </div>
+            <div>
+              <dt className="text-[12px] font-medium text-[#717880]">Timeline</dt>
+              <dd className="mt-0.5 text-[13.5px] font-semibold text-[#04111F] tabular-nums">
+                {project.timeline}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[12px] font-medium text-[#717880]">Team</dt>
+              <dd className="mt-0.5 text-[13.5px] font-semibold text-[#04111F]">{project.team}</dd>
+            </div>
+            <div>
+              <dt className="text-[12px] font-medium text-[#717880]">Platform</dt>
+              <dd className="mt-0.5 text-[13.5px] font-semibold text-[#04111F]">{project.platform}</dd>
+            </div>
+          </dl>
         </div>
 
-        <h1 className="mt-3 font-display text-[32px] font-semibold leading-[1.15] tracking-tight text-[#04111F] sm:text-[44px] [text-wrap:balance]">
-          {project.title}
-        </h1>
-
-        <p className="mt-4 max-w-[65ch] text-[16px] leading-[1.6] text-[#5B5F63] sm:text-[18px]">
-          {project.summary}
-        </p>
+        {/* Right: Larger Zoomable Hero Image aligned to the bottom of left info */}
+        <div className="md:col-span-6">
+          <div className="h-full overflow-hidden rounded-[20px] bg-[#F0F1F3]">
+            <button
+              type="button"
+              onClick={() => openMedia(project.image, project.imageAlt, project.title)}
+              className="group relative block h-full w-full cursor-zoom-in"
+              aria-label={`Inspect ${project.title} showcase image`}
+            >
+              <div className="aspect-[16/10] h-full w-full overflow-hidden bg-[#F0F1F3] lg:max-h-[380px]">
+                <ResilientImage
+                  src={project.image}
+                  alt={project.imageAlt}
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+              </div>
+              <span
+                aria-hidden="true"
+                className="absolute right-3.5 bottom-3.5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#04111F] opacity-0 shadow-sm transition-opacity group-hover:opacity-100"
+              >
+                <Expand className="h-4 w-4" />
+              </span>
+            </button>
+          </div>
+        </div>
       </header>
 
-      {/* Hero Visual */}
-      <div className="mt-8 overflow-hidden rounded-[20px] bg-[#F0F1F3]">
-        <button
-          type="button"
-          onClick={() => openMedia(project.image, project.imageAlt, project.title)}
-          className="group relative block w-full cursor-zoom-in"
-          aria-label={`Inspect ${project.title} showcase image`}
-        >
-          <div className="aspect-[16/10] w-full overflow-hidden bg-[#F0F1F3]">
-            <ResilientImage
-              src={project.image}
-              alt={project.imageAlt}
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.01]"
-            />
-          </div>
-          <span
-            aria-hidden="true"
-            className="absolute right-4 bottom-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#04111F] opacity-0 shadow-sm transition-opacity group-hover:opacity-100"
-          >
-            <Expand className="h-4 w-4" />
-          </span>
-        </button>
-
-        {/* 4-column Metadata Bar */}
-        <dl className="grid grid-cols-2 gap-6 border-t border-[#E8EAED] bg-[#F0F1F3] px-6 py-5 sm:grid-cols-4 sm:px-8">
-          <div>
-            <dt className="text-[12px] font-medium text-[#717880]">Role</dt>
-            <dd className="mt-1 text-[14px] font-semibold text-[#04111F]">{project.role}</dd>
-          </div>
-          <div>
-            <dt className="text-[12px] font-medium text-[#717880]">Timeline</dt>
-            <dd className="mt-1 text-[14px] font-semibold text-[#04111F] tabular-nums">
-              {project.timeline}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-[12px] font-medium text-[#717880]">Team</dt>
-            <dd className="mt-1 text-[14px] font-semibold text-[#04111F]">{project.team}</dd>
-          </div>
-          <div>
-            <dt className="text-[12px] font-medium text-[#717880]">Platform</dt>
-            <dd className="mt-1 text-[14px] font-semibold text-[#04111F]">{project.platform}</dd>
-          </div>
-        </dl>
-      </div>
-
       {/* Main Content + Sticky Desktop Sidebar */}
-      <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-12">
+      <div className="mt-10 grid grid-cols-1 gap-12 border-t border-[#E8EAED] pt-8 lg:grid-cols-12">
         <aside className="hidden lg:col-span-3 lg:block">
           <nav
             aria-label="Case study table of contents"

@@ -44,8 +44,7 @@ export const PORTFOLIO_PROFILE = {
     'Product Designer focused on strategy, functional design, and meaningful digital experiences.',
   email: 'patelgautami2712@gmail.com',
   phone: '+91 7219365148',
-  resumeUrl:
-    'https://drive.google.com/file/d/1GPPEiFNc5KdxoaXYN_ejZnxeYPxYvMQT/view?usp=drive_link',
+  resumeUrl: '/assets/aistudio/GAUTAMI_PATEL_RESUME_95231ffe.pdf',
   linkedinUrl: 'https://www.linkedin.com/in/gautamipatel15',
   behanceUrl: 'https://www.behance.net/gautamipatel',
   dinoImage: '/assets/idS5Yr4b5z00LifiOgtvkIaX3bw.png',
@@ -525,7 +524,7 @@ export const CIFER_CASE_STUDY = {
     prototypeUrl:
       'https://www.figma.com/proto/xXLeF61jHz7LXFXKUJNHYI/Cifer-Portfolio?node-id=1-764&p=f&viewport=40%2C116%2C0.15&t=t3bHVmyAeYA8RTtj-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=1%3A2773&page-id=0%3A1',
     prototypeEmbedUrl:
-      'https://embed.figma.com/proto/xXLeF61jHz7LXFXKUJNHYI/Cifer-Portfolio?node-id=1-764&p=f&viewport=40%2C116%2C0.15&t=t3bHVmyAeYA8RTtj-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=1%3A2773&page-id=0%3A1&embed-host=share',
+      'https://embed.figma.com/proto/xXLeF61jHz7LXFXKUJNHYI/Cifer-Portfolio?node-id=1-764&p=f&viewport=40%2C116%2C0.15&t=t3bHVmyAeYA8RTtj-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=1%3A2773&page-id=0%3A1&embed-host=share&footer=false',
   },
   reflection: {
     heading: 'Designing for Awareness, Not Just Tracking',

@@ -20,7 +20,7 @@ export function ProjectsPage({ onNavigate }: ProjectsPageProps) {
             className="group block w-full overflow-hidden rounded-[20px] bg-[#F0F1F3] text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(4,17,31,0.06)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4513EB]"
           >
             <div className="grid grid-cols-1 items-stretch lg:grid-cols-12">
-              <div className="aspect-[4/3] w-full overflow-hidden bg-[#F0F1F3] lg:col-span-7 lg:aspect-auto lg:min-h-[420px]">
+              <div className="aspect-[4/3] w-full overflow-hidden bg-[#F0F1F3] lg:col-span-7 lg:aspect-auto lg:min-h-[380px]">
                 <ResilientImage
                   src={featured.image}
                   alt={featured.imageAlt}

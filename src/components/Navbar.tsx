@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { PORTFOLIO_PROFILE, type RoutePath } from '../data/portfolio';
 
@@ -10,6 +10,13 @@ interface NavbarProps {
 
 export function Navbar({ currentPath, onNavigate, onContactClick }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+  const itemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [indicator, setIndicator] = useState<{ left: number; width: number; ready: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
 
   const isProjectsActive =
     currentPath === '/' || currentPath.startsWith('/case-studies');
@@ -21,6 +28,39 @@ export function Navbar({ currentPath, onNavigate, onContactClick }: NavbarProps)
     { label: 'Resume', href: PORTFOLIO_PROFILE.resumeUrl, active: false },
   ];
 
+  const activeLabel = navItems.find((item) => item.active)?.label ?? 'Projects';
+
+  const measureIndicator = () => {
+    const container = navRef.current;
+    const activeEl = itemRefs.current[activeLabel];
+    if (!container || !activeEl) return;
+    setIndicator({
+      left: activeEl.offsetLeft,
+      width: activeEl.offsetWidth,
+      ready: true,
+    });
+  };
+
+  useLayoutEffect(() => {
+    measureIndicator();
+  }, [activeLabel]);
+
+  useEffect(() => {
+    const container = navRef.current;
+    if (!container) return;
+    const handleResize = () => measureIndicator();
+    window.addEventListener('resize', handleResize);
+    let ro: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(handleResize);
+      ro.observe(container);
+    }
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      ro?.disconnect();
+    };
+  }, [activeLabel]);
+
   const handleLinkClick = (path: RoutePath) => {
     setMobileOpen(false);
     onNavigate(path);
@@ -28,21 +68,39 @@ export function Navbar({ currentPath, onNavigate, onContactClick }: NavbarProps)
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E8EAED] bg-[#FAFAFA]/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-8 px-5 py-3.5 sm:px-8 lg:px-12">
-        {/* Zone 1: Single-line Wordmark */}
+      <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-6 px-5 py-3.5 sm:px-8 lg:px-12">
+        {/* Zone 1: Dinosaur Emblem Mark */}
         <button
           type="button"
           onClick={() => handleLinkClick('/')}
-          className="shrink-0 whitespace-nowrap font-display text-[17px] font-semibold tracking-tight text-[#04111F] transition-colors hover:text-[#4513EB] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4513EB] cursor-pointer"
+          aria-label={`${PORTFOLIO_PROFILE.name} — Home`}
+          className="group shrink-0 rounded-full transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4513EB] cursor-pointer"
         >
-          {PORTFOLIO_PROFILE.name}
+          <img
+            src="/assets/dino-favicon.png"
+            alt={PORTFOLIO_PROFILE.name}
+            className="h-10 w-10 rounded-full object-contain"
+          />
         </button>
 
-        {/* Zone 2: 4 single-line navigation links */}
+        {/* Zone 2: Segmented Pill Navigation */}
         <nav
+          ref={navRef}
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7"
+          className="relative hidden md:inline-flex items-center gap-0.5 rounded-full bg-[#E9E9F0] p-1"
         >
+          {/* Sliding active pill indicator */}
+          {indicator.ready && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[#FFFFFF] shadow-[0_1px_2px_rgba(4,17,31,0.04)] transition-[transform,width] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{
+                transform: `translateX(${indicator.left}px)`,
+                width: `${indicator.width}px`,
+              }}
+            />
+          )}
+
           {navItems.map((item) =>
             item.href ? (
               <a
@@ -50,19 +108,25 @@ export function Navbar({ currentPath, onNavigate, onContactClick }: NavbarProps)
                 href={item.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="shrink-0 whitespace-nowrap text-[14px] font-medium text-[#5B5F63] transition-colors duration-150 hover:text-[#04111F] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4513EB]"
+                className="relative z-10 shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-[14px] font-medium text-[#5B5F63] transition-colors duration-150 hover:text-[#04111F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4513EB]"
               >
                 {item.label}
               </a>
             ) : (
               <button
                 key={item.label}
+                ref={(el) => {
+                  itemRefs.current[item.label] = el;
+                }}
                 type="button"
+                aria-current={item.active ? 'page' : undefined}
                 onClick={() => item.path && handleLinkClick(item.path)}
-                className={`shrink-0 whitespace-nowrap text-[14px] font-medium transition-colors duration-150 underline-offset-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4513EB] ${
+                className={`relative z-10 shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-[14px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4513EB] ${
                   item.active
-                    ? 'text-[#04111F] underline decoration-[#4513EB] decoration-2'
-                    : 'text-[#5B5F63] hover:text-[#04111F] hover:underline'
+                    ? indicator.ready
+                      ? 'text-[#04111F]'
+                      : 'bg-[#FFFFFF] text-[#04111F] shadow-[0_1px_2px_rgba(4,17,31,0.04)]'
+                    : 'text-[#5B5F63] hover:text-[#04111F]'
                 }`}
               >
                 {item.label}
@@ -95,7 +159,7 @@ export function Navbar({ currentPath, onNavigate, onContactClick }: NavbarProps)
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex md:hidden h-10 w-10 items-center justify-center rounded-lg border border-[#E8EAED] bg-white text-[#04111F] transition-colors hover:bg-[#F0F1F3] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4513EB]"
+            className="inline-flex md:hidden h-10 w-10 items-center justify-center rounded-full bg-[#E9E9F0] text-[#04111F] transition-colors hover:bg-[#DEDEE7] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4513EB]"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -105,7 +169,10 @@ export function Navbar({ currentPath, onNavigate, onContactClick }: NavbarProps)
       {/* Mobile Menu */}
       {mobileOpen && (
         <div className="border-t border-[#E8EAED] bg-[#FAFAFA] px-5 py-4 md:hidden">
-          <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
+          <nav
+            aria-label="Mobile navigation"
+            className="flex flex-col gap-1 rounded-2xl bg-[#E9E9F0] p-1.5"
+          >
             {navItems.map((item) =>
               item.href ? (
                 <a
@@ -114,7 +181,7 @@ export function Navbar({ currentPath, onNavigate, onContactClick }: NavbarProps)
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setMobileOpen(false)}
-                  className="flex min-h-[44px] items-center rounded-lg px-3 text-[15px] font-medium text-[#5B5F63] hover:bg-[#F0F1F3] hover:text-[#04111F]"
+                  className="flex min-h-[42px] items-center rounded-full px-4 text-[15px] font-medium text-[#5B5F63] hover:text-[#04111F]"
                 >
                   {item.label}
                 </a>
@@ -122,28 +189,29 @@ export function Navbar({ currentPath, onNavigate, onContactClick }: NavbarProps)
                 <button
                   key={item.label}
                   type="button"
+                  aria-current={item.active ? 'page' : undefined}
                   onClick={() => item.path && handleLinkClick(item.path)}
-                  className={`flex min-h-[44px] items-center rounded-lg px-3 text-left text-[15px] font-medium cursor-pointer ${
+                  className={`flex min-h-[42px] items-center rounded-full px-4 text-left text-[15px] font-medium transition-colors cursor-pointer ${
                     item.active
-                      ? 'bg-[#F0F1F3] text-[#04111F]'
-                      : 'text-[#5B5F63] hover:bg-[#F0F1F3] hover:text-[#04111F]'
+                      ? 'bg-[#FFFFFF] text-[#04111F] shadow-[0_1px_2px_rgba(4,17,31,0.04)]'
+                      : 'text-[#5B5F63] hover:text-[#04111F]'
                   }`}
                 >
                   {item.label}
                 </button>
               ),
             )}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onContactClick();
-              }}
-              className="mt-2 flex min-h-[44px] items-center justify-center rounded-full bg-[#04111F] px-5 py-2.5 text-[14px] font-medium text-white hover:bg-[#4513EB] cursor-pointer"
-            >
-              Get in touch
-            </button>
           </nav>
+          <button
+            type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              onContactClick();
+            }}
+            className="mt-3 flex min-h-[44px] w-full items-center justify-center rounded-full bg-[#04111F] px-5 py-2.5 text-[14px] font-medium text-white hover:bg-[#0B1A2B] cursor-pointer"
+          >
+            Get in touch
+          </button>
         </div>
       )}
     </header>
