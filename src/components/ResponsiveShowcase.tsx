@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowUpRight,
   Expand,
   Monitor,
   Plus,
@@ -40,6 +39,8 @@ const DEVICES: { id: ShowcaseDevice; label: string }[] = [
   { id: 'tablet', label: 'Tablet' },
   { id: 'mobile', label: 'Mobile' },
 ];
+
+const DESKTOP_ONLY_PAGE_IDS = new Set(['services', 'process', 'contact']);
 
 function DeviceIcon({ device }: { device: ShowcaseDevice }) {
   if (device === 'desktop') {
@@ -115,7 +116,18 @@ export function ResponsiveShowcase({
 
   const activePage =
     pages.find((p) => p.id === activePageId) ?? pages[0];
+  const isDesktopOnly = DESKTOP_ONLY_PAGE_IDS.has(activePage?.id ?? '');
+  const availableDevices = isDesktopOnly
+    ? DEVICES.filter((d) => d.id === 'desktop')
+    : DEVICES;
   const activeScrollSrc = activePage?.scrolls?.[device];
+
+  // Force desktop viewport when switching to desktop-only pages
+  useEffect(() => {
+    if (isDesktopOnly && device !== 'desktop') {
+      setDevice('desktop');
+    }
+  }, [isDesktopOnly, device]);
 
   // Reset scroll top when switching device or page
   useEffect(() => {
@@ -300,7 +312,7 @@ export function ResponsiveShowcase({
           aria-label="Choose device viewport"
           className="flex items-center gap-1 rounded-[22px] border border-[#E8EAED] bg-white/80 p-1"
         >
-          {DEVICES.map((d) => {
+          {availableDevices.map((d) => {
             const isActive = device === d.id;
             return (
               <button
@@ -344,11 +356,6 @@ export function ResponsiveShowcase({
         >
           {pages.map((page) => {
             const isActive = page.id === activePage?.id;
-            const hasUploadedImg = !!(
-              page.scrolls?.desktop ||
-              page.scrolls?.tablet ||
-              page.scrolls?.mobile
-            );
             return (
               <button
                 key={page.id}
@@ -356,21 +363,13 @@ export function ResponsiveShowcase({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActivePageId(page.id)}
-                className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4513EB] ${
+                className={`inline-flex min-h-[32px] items-center rounded-full px-3 py-1 text-[12px] font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4513EB] ${
                   isActive
                     ? 'bg-[#04111F] text-white'
                     : 'border border-[#E8EAED] bg-white text-[#5B5F63] hover:border-[#D4D4D4] hover:text-[#04111F]'
                 }`}
               >
                 <span>{page.label}</span>
-                {hasUploadedImg && (
-                  <span
-                    title="Custom long-scroll image loaded"
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      isActive ? 'bg-white/80' : 'bg-[#4513EB]'
-                    }`}
-                  />
-                )}
               </button>
             );
           })}
@@ -415,25 +414,6 @@ export function ResponsiveShowcase({
         </div>
       </div>
 
-      {/* Bottom Controls & Hint */}
-      <div className="flex flex-col items-center gap-3 px-4 pb-6 sm:px-6">
-        <p className="text-[11px] font-medium text-[#717880]">
-          Scroll inside to explore ↓
-        </p>
-
-        <button
-          type="button"
-          onClick={() => {
-            setViewerActualSize(false);
-            setViewerOpen(true);
-          }}
-          className="inline-flex min-h-[40px] items-center gap-2 rounded-[10px] border border-[#E8EAED] bg-white px-4 py-2 text-[12px] font-medium text-[#04111F] transition-colors hover:border-[#4513EB] hover:bg-[#4513EB] hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4513EB]"
-        >
-          <span>Explore full website</span>
-          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-      </div>
-
       {/* Footer Meta Row inside Showcase */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E8EAED] bg-white/60 px-5 py-4 sm:px-6">
         <div>
@@ -444,13 +424,6 @@ export function ResponsiveShowcase({
             {title} — {activePage?.label}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setManagerOpen(true)}
-          className="border-b border-[#04111F] py-1 text-[12px] font-medium text-[#04111F] transition-colors hover:border-[#4513EB] hover:text-[#4513EB] cursor-pointer"
-        >
-          {activeScrollSrc ? 'Replace this scroll' : 'Upload custom scroll'} ↗
-        </button>
       </div>
 
       {/* ==================== ENLARGED FULL-PAGE VIEWER ==================== */}
@@ -501,7 +474,7 @@ export function ResponsiveShowcase({
 
               <div className="flex flex-wrap items-center gap-2">
                 <div className="flex items-center gap-1 rounded-[20px] border border-[#E8EAED] bg-white p-0.5">
-                  {DEVICES.map((d) => (
+                  {availableDevices.map((d) => (
                     <button
                       key={d.id}
                       type="button"
@@ -676,8 +649,15 @@ export function ResponsiveShowcase({
                         </div>
                       </div>
 
-                      <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                        {DEVICES.map((d) => {
+                      <div
+                        className={`mt-3 grid grid-cols-1 gap-2.5 ${
+                          DESKTOP_ONLY_PAGE_IDS.has(page.id) ? 'sm:grid-cols-1' : 'sm:grid-cols-3'
+                        }`}
+                      >
+                        {(DESKTOP_ONLY_PAGE_IDS.has(page.id)
+                          ? DEVICES.filter((d) => d.id === 'desktop')
+                          : DEVICES
+                        ).map((d) => {
                           const hasImg = !!(page.scrolls?.[d.id] && page.scrolls[d.id]!.length > 0);
                           return (
                             <div

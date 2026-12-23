@@ -34,11 +34,43 @@
   animation: dino-hop 0.48s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+@keyframes slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-from-right {
+  animation: slide-from-right 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-slide-from-left {
+  animation: slide-from-left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-dino-hop {
+  .animate-dino-hop,
+  .animate-slide-from-right,
+  .animate-slide-from-left {
     animation: none;
   }
 }

@@ -9,10 +9,14 @@ interface HeroProps {
 }
 
 const DINO_NOTES = [
-  'RAWRRRRR!',
-  'Sketching wireframes & flows...',
-  'Hunting for unusual photo angles',
-  'Part-time dinosaur enthusiast',
+  "HI! I'M A PRODUCT DESIGNER.",
+  'UX THINKING, UI CRAFTING.',
+  'RESEARCH BEFORE PIXELS.',
+  'TURNING COMPLEXITY INTO CLARITY.',
+  'WIREFRAMES, FLOWS & PROTOTYPES.',
+  'OBSESSED WITH THE LITTLE DETAILS.',
+  'EXPLORING AI-POWERED DESIGN.',
+  'ALWAYS CURIOUS. ALWAYS CREATING.',
 ];
 
 export function Hero({ onNavigate, onContactClick }: HeroProps) {
@@ -110,17 +114,31 @@ export function Hero({ onNavigate, onContactClick }: HeroProps) {
             {/* Interactive speech bubble triggered on click */}
             <div
               aria-live="polite"
-              className={`pointer-events-none absolute -top-2 right-0 z-20 whitespace-nowrap rounded-xl bg-[#04111F] px-3.5 py-2 text-[13px] font-medium text-white shadow-md transition-all duration-200 md:top-2 md:right-full md:mr-3 ${
+              className={`pointer-events-none absolute -top-2 right-0 z-20 w-max max-w-[250px] rounded-lg bg-[#04111F] px-3.5 py-2.5 text-[12px] font-medium leading-[1.35] tracking-[0.02em] text-white shadow-md transition-all duration-200 md:top-2 md:right-full md:mr-3 md:max-w-[260px] ${
                 noteIndex !== null
                   ? 'translate-y-0 opacity-100 scale-100'
                   : 'translate-y-2 opacity-0 scale-95 md:translate-y-0 md:translate-x-2'
               }`}
             >
               {noteIndex !== null ? DINO_NOTES[noteIndex] : ''}
-              <span
+              {/* Mobile downward pointer */}
+              <svg
                 aria-hidden="true"
-                className="absolute -bottom-1.5 left-6 h-3 w-3 rotate-45 bg-[#04111F] md:top-3.5 md:bottom-auto md:left-auto md:-right-1.5"
-              />
+                viewBox="0 0 12 7"
+                className="absolute -bottom-[6px] right-8 h-[7px] w-3 text-[#04111F] md:hidden"
+                fill="currentColor"
+              >
+                <path d="M0 0h12L6 7z" />
+              </svg>
+              {/* Desktop right-facing pointer centered on flat edge */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 7 12"
+                className="hidden md:block absolute top-1/2 -right-[6px] h-3 w-[7px] -translate-y-1/2 text-[#04111F]"
+                fill="currentColor"
+              >
+                <path d="M0 0v12l7-6z" />
+              </svg>
             </div>
 
             <button
@@ -151,7 +169,7 @@ export function Hero({ onNavigate, onContactClick }: HeroProps) {
 
             <p className="mt-1.5 text-center text-[11.5px] font-medium whitespace-nowrap text-[#717880] transition-colors md:absolute md:top-full md:right-0 md:mt-1 md:text-right">
               {noteIndex !== null
-                ? 'Click again for another note'
+                ? 'Click to discover more about me →'
                 : 'Click the dino · Move cursor to tilt'}
             </p>
           </div>

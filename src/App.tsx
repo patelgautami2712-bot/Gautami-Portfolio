@@ -58,7 +58,6 @@ export default function App() {
       <Navbar
         currentPath={currentPath}
         onNavigate={navigate}
-        onContactClick={scrollToContact}
       />
 
       {currentPath === '/' && (

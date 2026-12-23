@@ -236,9 +236,9 @@ export function BeforeAfterSlider({
           onClick={(e) => {
             if (e.target === e.currentTarget) setExpanded(false);
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#04111F]/80 p-3 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#FAFAFA]/80 p-3 backdrop-blur-md sm:p-6"
         >
-          <div className="flex h-[88dvh] w-full max-w-[1280px] flex-col overflow-hidden rounded-[18px] border border-[#E8EAED] bg-white shadow-2xl">
+          <div className="flex h-[88dvh] w-full max-w-[1280px] flex-col overflow-hidden rounded-[18px] bg-white shadow-[0_20px_60px_rgba(4,17,31,0.12)]">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8EAED] bg-[#FAFAFA] px-5 py-3.5">
               <strong className="text-[14px] font-semibold text-[#04111F]">
                 {before.label} · {after.label}

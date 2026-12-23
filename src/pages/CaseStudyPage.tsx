@@ -13,6 +13,7 @@ import { ResilientImage } from '../components/ResilientImage';
 import { ResponsiveShowcase } from '../components/ResponsiveShowcase';
 import { FigmaPrototypeEmbed } from '../components/FigmaPrototypeEmbed';
 import { BeforeAfterSlider } from '../components/BeforeAfterSlider';
+import { ApproachShowcase } from '../components/ApproachShowcase';
 import { Lightbox, type LightboxMedia } from '../components/Lightbox';
 
 interface CaseStudyPageProps {
@@ -251,31 +252,42 @@ interface MediaTriggerProps {
 
 function MediaFigure({ src, alt, caption, onOpen }: MediaTriggerProps) {
   return (
-    <figure className="overflow-hidden rounded-[16px] bg-[#F0F1F3]">
+    <figure className="w-full">
       <button
         type="button"
         onClick={() => onOpen(src, alt, caption || alt)}
-        className="group relative block w-full cursor-zoom-in bg-[#FAFAFA] p-3 sm:p-4"
-        aria-label={`Zoom in on ${caption || alt}`}
+        className="group relative block w-full cursor-zoom-in overflow-hidden rounded-[16px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4513EB]"
+        aria-label={`Enlarge ${caption || alt}`}
       >
         <ResilientImage
           src={src}
           alt={alt}
           loading="lazy"
-          className="mx-auto max-h-[560px] w-full rounded-xl object-contain"
+          className="block h-auto w-full rounded-[16px]"
         />
         <span
           aria-hidden="true"
-          className="absolute right-5 bottom-5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#04111F] opacity-0 shadow-sm transition-opacity group-hover:opacity-100"
+          className="absolute right-3.5 bottom-3.5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-[#04111F] opacity-0 shadow-sm backdrop-blur-xs transition-opacity group-hover:opacity-100"
         >
           <Expand className="h-4 w-4" />
         </span>
       </button>
-      {caption && (
-        <figcaption className="border-t border-[#E8EAED] px-5 py-3 text-[13px] font-medium text-[#5B5F63]">
-          {caption}
-        </figcaption>
-      )}
+      <figcaption className="mt-2.5 flex items-center justify-between gap-3">
+        {caption ? (
+          <span className="text-[13px] font-medium text-[#5B5F63]">{caption}</span>
+        ) : (
+          <span />
+        )}
+        <button
+          type="button"
+          onClick={() => onOpen(src, alt, caption || alt)}
+          aria-label={`Enlarge ${caption || alt}`}
+          title={`Enlarge ${caption || alt}`}
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#5B5F63] transition-colors hover:bg-[#F0F1F3] hover:text-[#04111F] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4513EB]"
+        >
+          <Expand className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </figcaption>
     </figure>
   );
 }
@@ -363,64 +375,50 @@ function KuroBody({
           {data.approach.heading}
         </h2>
 
-        {/* Information Architecture */}
         <div className="mt-8">
-          <h3 className="font-display text-[20px] font-semibold text-[#04111F]">
-            Information Architecture — Organising the experience
-          </h3>
-          <p className="mt-2 max-w-[68ch] text-[15px] leading-[1.65] text-[#5B5F63]">
-            {data.approach.iaIntro}
-          </p>
-          <div className="mt-5">
-            <BeforeAfterSlider
-              before={{
-                image: data.approach.iaDiagrams[0].image,
-                label: 'Initial Information architecture',
-                alt: 'KURO Initial Information architecture diagram',
-              }}
-              after={{
-                image: data.approach.iaDiagrams[1].image,
-                label: 'Revised Information Architecture',
-                alt: 'KURO Revised Information Architecture diagram',
-              }}
-            />
-          </div>
-        </div>
-
-        {/* Wireframes */}
-        <div className="mt-12">
-          <h3 className="font-display text-[20px] font-semibold text-[#04111F]">
-            Wireframes — Testing before styling
-          </h3>
-          <p className="mt-2 max-w-[68ch] text-[15px] leading-[1.65] text-[#5B5F63]">
-            {data.approach.wireframesIntro}
-          </p>
-          <div className="mt-5">
-            <MediaFigure
-              src={data.approach.wireframesImage}
-              alt="KURO Wireframes exploring hierarchy and content flow"
-              caption="Wireframes"
-              onOpen={onOpenMedia}
-            />
-          </div>
-        </div>
-
-        {/* Design Systems */}
-        <div className="mt-12">
-          <h3 className="font-display text-[20px] font-semibold text-[#04111F]">
-            Design Systems
-          </h3>
-          <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
-            {data.approach.designSystem.map((ds) => (
-              <MediaFigure
-                key={ds.label}
-                src={ds.image}
-                alt={`KURO ${ds.label}`}
-                caption={ds.label}
-                onOpen={onOpenMedia}
-              />
-            ))}
-          </div>
+          <ApproachShowcase
+            onOpenMedia={onOpenMedia}
+            slides={[
+              {
+                id: 'kuro-ia',
+                label: 'Information Architecture',
+                description: data.approach.iaIntro,
+                customContent: (
+                  <BeforeAfterSlider
+                    before={{
+                      image: data.approach.iaDiagrams[0].image,
+                      label: 'Initial Information architecture',
+                      alt: 'KURO Initial Information architecture diagram',
+                    }}
+                    after={{
+                      image: data.approach.iaDiagrams[1].image,
+                      label: 'Revised Information Architecture',
+                      alt: 'KURO Revised Information Architecture diagram',
+                    }}
+                  />
+                ),
+              },
+              {
+                id: 'kuro-wireframes',
+                label: 'Wireframes',
+                description: data.approach.wireframesIntro,
+                image: {
+                  src: data.approach.wireframesImage,
+                  alt: 'KURO Wireframes exploring hierarchy and content flow',
+                  label: 'Wireframes',
+                },
+              },
+              {
+                id: 'kuro-design-systems',
+                label: 'Design Systems',
+                images: data.approach.designSystem.map((ds) => ({
+                  src: ds.image,
+                  alt: `KURO ${ds.label}`,
+                  label: ds.label,
+                })),
+              },
+            ]}
+          />
         </div>
       </section>
 
@@ -605,24 +603,38 @@ function EaseBusBody({
           ))}
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-6">
-          <MediaFigure
-            src={data.approach.iaImage}
-            alt="EaseBus Information Architecture"
-            caption="Information Architecture"
-            onOpen={onOpenMedia}
-          />
-          <MediaFigure
-            src={data.approach.wireframesImage}
-            alt="EaseBus Wireframes and Explorations"
-            caption="Wireframes & Explorations"
-            onOpen={onOpenMedia}
-          />
-          <MediaFigure
-            src={data.approach.designSystemImage}
-            alt="EaseBus Design System"
-            caption="Design system"
-            onOpen={onOpenMedia}
+        <div className="mt-8">
+          <ApproachShowcase
+            onOpenMedia={onOpenMedia}
+            slides={[
+              {
+                id: 'easebus-ia',
+                label: 'Information Architecture',
+                image: {
+                  src: data.approach.iaImage,
+                  alt: 'EaseBus Information Architecture',
+                  label: 'Information Architecture',
+                },
+              },
+              {
+                id: 'easebus-wireframes',
+                label: 'Wireframes',
+                image: {
+                  src: data.approach.wireframesImage,
+                  alt: 'EaseBus Wireframes and Explorations',
+                  label: 'Wireframes & Explorations',
+                },
+              },
+              {
+                id: 'easebus-design-system',
+                label: 'Design System',
+                image: {
+                  src: data.approach.designSystemImage,
+                  alt: 'EaseBus Design System',
+                  label: 'Design System',
+                },
+              },
+            ]}
           />
         </div>
       </section>
@@ -799,24 +811,38 @@ function CiferBody({
           {data.approach.heading}
         </h2>
 
-        <div className="mt-7 grid grid-cols-1 gap-6">
-          <MediaFigure
-            src={data.approach.iaImage}
-            alt="CIFER Information Architecture"
-            caption="Information Architecture"
-            onOpen={onOpenMedia}
-          />
-          <MediaFigure
-            src={data.approach.wireframesImage}
-            alt="CIFER Wireframes"
-            caption="Wireframes"
-            onOpen={onOpenMedia}
-          />
-          <MediaFigure
-            src={data.approach.designSystemImage}
-            alt="CIFER Design System"
-            caption="Design System"
-            onOpen={onOpenMedia}
+        <div className="mt-7">
+          <ApproachShowcase
+            onOpenMedia={onOpenMedia}
+            slides={[
+              {
+                id: 'cifer-ia',
+                label: 'Information Architecture',
+                image: {
+                  src: data.approach.iaImage,
+                  alt: 'CIFER Information Architecture',
+                  label: 'Information Architecture',
+                },
+              },
+              {
+                id: 'cifer-wireframes',
+                label: 'Wireframes',
+                image: {
+                  src: data.approach.wireframesImage,
+                  alt: 'CIFER Wireframes',
+                  label: 'Wireframes',
+                },
+              },
+              {
+                id: 'cifer-design-system',
+                label: 'Design System',
+                image: {
+                  src: data.approach.designSystemImage,
+                  alt: 'CIFER Design System',
+                  label: 'Design System',
+                },
+              },
+            ]}
           />
         </div>
       </section>
