@@ -2,23 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Expand,
   Monitor,
-  Plus,
-  RotateCcw,
   Smartphone,
   Tablet,
-  Trash2,
-  Upload,
   X,
 } from 'lucide-react';
 import { KuroPagePreview } from './KuroPagePreview';
-import {
-  clearCustomPages,
-  loadSavedCustomPages,
-  readFileAsDataUrl,
-  saveCustomPages,
-  type CustomPageEntry,
-  type ShowcaseDevice,
-} from '../utils/scrollStorage';
+import type { ShowcaseDevice } from '../utils/scrollStorage';
 
 export interface ShowcasePageConfig {
   id: string;
@@ -54,68 +43,20 @@ function DeviceIcon({ device }: { device: ShowcaseDevice }) {
 
 export function ResponsiveShowcase({
   title = 'KURO — Custom Builds. Built on Trust.',
-  category = 'RESPONSIVE WEB DESIGN',
   defaultPages,
 }: ResponsiveShowcaseProps) {
-  const [pages, setPages] = useState<CustomPageEntry[]>(() =>
-    defaultPages.map((p) => ({
-      id: p.id,
-      label: p.label,
-      path: p.path,
-      description: p.description,
-      scrolls: { ...(p.scrolls ?? {}) },
-    })),
-  );
   const [activePageId, setActivePageId] = useState<string>(
     defaultPages[0]?.id ?? 'home',
   );
   const [device, setDevice] = useState<ShowcaseDevice>('desktop');
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerActualSize, setViewerActualSize] = useState(false);
-  const [managerOpen, setManagerOpen] = useState(false);
-  const [newPageName, setNewPageName] = useState('');
-  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const screenRef = useRef<HTMLDivElement>(null);
   const viewerScrollRef = useRef<HTMLDivElement>(null);
 
-  // Hydrate persisted user uploads from IndexedDB
-  useEffect(() => {
-    let active = true;
-    loadSavedCustomPages().then((saved) => {
-      if (!active || !saved || saved.length === 0) return;
-      // Merge default scrolls if a default page doesn't have an override
-      const merged = saved.map((sp) => {
-        const def = defaultPages.find((d) => d.id === sp.id);
-        return {
-          ...sp,
-          scrolls: {
-            ...(def?.scrolls ?? {}),
-            ...sp.scrolls,
-          },
-        };
-      });
-      // Append any newly added default pages missing from saved list
-      for (const def of defaultPages) {
-        if (!merged.some((m) => m.id === def.id)) {
-          merged.push({
-            id: def.id,
-            label: def.label,
-            path: def.path,
-            description: def.description,
-            scrolls: { ...(def.scrolls ?? {}) },
-          });
-        }
-      }
-      setPages(merged);
-    });
-    return () => {
-      active = false;
-    };
-  }, [defaultPages]);
-
   const activePage =
-    pages.find((p) => p.id === activePageId) ?? pages[0];
+    defaultPages.find((p) => p.id === activePageId) ?? defaultPages[0];
   const isDesktopOnly = DESKTOP_ONLY_PAGE_IDS.has(activePage?.id ?? '');
   const availableDevices = isDesktopOnly
     ? DEVICES.filter((d) => d.id === 'desktop')
@@ -135,15 +76,14 @@ export function ResponsiveShowcase({
     if (viewerScrollRef.current) viewerScrollRef.current.scrollTop = 0;
   }, [activePageId, device, viewerOpen]);
 
-  // Keyboard ESC handler for modals
+  // Keyboard ESC handler for enlarged viewer modal
   useEffect(() => {
-    if (!viewerOpen && !managerOpen) return;
+    if (!viewerOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setViewerOpen(false);
-        setManagerOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -151,104 +91,7 @@ export function ResponsiveShowcase({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [viewerOpen, managerOpen]);
-
-  const persistPages = (next: CustomPageEntry[]) => {
-    setPages(next);
-    void saveCustomPages(next);
-  };
-
-  const handleUploadScroll = async (
-    pageId: string,
-    targetDevice: ShowcaseDevice,
-    file: File | undefined,
-  ) => {
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      setUploadError('Please upload a PNG, JPG, or WebP image file.');
-      return;
-    }
-    try {
-      setUploadError(null);
-      const dataUrl = await readFileAsDataUrl(file);
-      const next = pages.map((p) =>
-        p.id === pageId
-          ? {
-              ...p,
-              scrolls: { ...p.scrolls, [targetDevice]: dataUrl },
-            }
-          : p,
-      );
-      persistPages(next);
-      setActivePageId(pageId);
-      setDevice(targetDevice);
-    } catch {
-      setUploadError('Could not read the selected image. Please try another file.');
-    }
-  };
-
-  const handleRemoveScroll = (pageId: string, targetDevice: ShowcaseDevice) => {
-    const def = defaultPages.find((d) => d.id === pageId);
-    const next = pages.map((p) => {
-      if (p.id !== pageId) return p;
-      const updatedScrolls = { ...p.scrolls };
-      delete updatedScrolls[targetDevice];
-      // If removing an override on a page that had a built-in default scroll, keep clear or restore?
-      // Delete so user can inspect either built-in or empty cleanly.
-      if (def?.scrolls?.[targetDevice] && updatedScrolls[targetDevice] === undefined) {
-        // Explicit empty string means user cleared default; otherwise undefined falls back to KuroPagePreview
-        updatedScrolls[targetDevice] = '';
-      }
-      return { ...p, scrolls: updatedScrolls };
-    });
-    persistPages(next);
-  };
-
-  const handleAddCustomPage = (e: React.FormEvent) => {
-    e.preventDefault();
-    const label = newPageName.trim();
-    if (!label) return;
-    const slug = label
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '');
-    const id = `${slug || 'page'}-${Date.now().toString(36)}`;
-    const entry: CustomPageEntry = {
-      id,
-      label,
-      path: `/${slug || 'page'}`,
-      description: `${label} page design`,
-      scrolls: {},
-    };
-    const next = [...pages, entry];
-    persistPages(next);
-    setActivePageId(id);
-    setNewPageName('');
-  };
-
-  const handleDeleteCustomPage = (pageId: string) => {
-    const isDefault = defaultPages.some((d) => d.id === pageId);
-    if (isDefault) return;
-    const next = pages.filter((p) => p.id !== pageId);
-    persistPages(next);
-    if (activePageId === pageId && next[0]) {
-      setActivePageId(next[0].id);
-    }
-  };
-
-  const handleResetAll = async () => {
-    await clearCustomPages();
-    const reset = defaultPages.map((p) => ({
-      id: p.id,
-      label: p.label,
-      path: p.path,
-      description: p.description,
-      scrolls: { ...(p.scrolls ?? {}) },
-    }));
-    setPages(reset);
-    setActivePageId(reset[0]?.id ?? 'home');
-    setUploadError(null);
-  };
+  }, [viewerOpen]);
 
   const frameWidthClass =
     device === 'desktop'
@@ -295,16 +138,9 @@ export function ResponsiveShowcase({
       aria-label={`${title} interactive responsive showcase`}
       className="w-full overflow-hidden rounded-[20px] bg-[#F0F1F3] text-[#04111F]"
     >
-      {/* Top Toolbar: Input Scrolls + Desktop/Tablet/Mobile Switcher + Expand */}
+      {/* Top Toolbar: Centered Device Switcher + Enlarge */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-5 pb-3 sm:px-6 sm:pt-6">
-        <button
-          type="button"
-          onClick={() => setManagerOpen(true)}
-          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-[#E8EAED] bg-white px-3 py-1.5 text-[12px] font-medium text-[#04111F] transition-colors hover:border-[#D4D4D4] hover:bg-[#FAFAFA] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4513EB]"
-        >
-          <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Input scrolls</span>
-        </button>
+        <div className="hidden h-10 w-10 shrink-0 sm:block" aria-hidden="true" />
 
         {/* Desktop / Tablet / Mobile Segmented Pill Switcher */}
         <div
@@ -347,14 +183,14 @@ export function ResponsiveShowcase({
         </button>
       </div>
 
-      {/* Page Switcher Bar (Home, About, Projects, Project Detail, Services, Process, Contact, ...) */}
+      {/* Page Switcher Bar (Home, About, Projects, Project Detail, Services, Process, Contact) */}
       <div className="px-4 pb-5 sm:px-6">
         <div
           role="tablist"
           aria-label="Select KURO website page"
           className="mx-auto flex max-w-full flex-wrap items-center justify-center gap-1.5"
         >
-          {pages.map((page) => {
+          {defaultPages.map((page) => {
             const isActive = page.id === activePage?.id;
             return (
               <button
@@ -381,7 +217,7 @@ export function ResponsiveShowcase({
         <div
           className={`overflow-hidden bg-[#04111F] shadow-[0_18px_40px_0_rgba(4,17,31,0.12)] transition-[max-width] duration-200 ease-out ${frameWidthClass} ${frameRadiusClass}`}
         >
-          {/* Browser Chrome for Desktop, Camera Bezel for Landscape Tablet, Notch for Mobile */}
+          {/* Browser Chrome for Desktop, Thin Camera Bezel for Landscape Tablet, Notch for Mobile */}
           {device === 'mobile' && (
             <div
               aria-hidden="true"
@@ -440,14 +276,9 @@ export function ResponsiveShowcase({
 
       {/* Footer Meta Row inside Showcase */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E8EAED] bg-white/60 px-5 py-4 sm:px-6">
-        <div>
-          <p className="text-[10px] font-semibold tracking-[1.4px] uppercase text-[#717880]">
-            {category} · {activePage?.path}
-          </p>
-          <p className="mt-1 text-[17px] font-medium tracking-tight text-[#04111F]">
-            {title} — {activePage?.label}
-          </p>
-        </div>
+        <p className="text-[17px] font-medium tracking-tight text-[#04111F]">
+          {title} — {activePage?.label}
+        </p>
       </div>
 
       {/* ==================== ENLARGED FULL-PAGE VIEWER ==================== */}
@@ -459,9 +290,9 @@ export function ResponsiveShowcase({
           onClick={(e) => {
             if (e.target === e.currentTarget) setViewerOpen(false);
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#04111F]/80 p-3 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#FAFAFA]/80 p-3 backdrop-blur-md sm:p-6"
         >
-          <div className="flex h-[90dvh] w-full max-w-[1280px] flex-col overflow-hidden rounded-[18px] border border-[#E8EAED] bg-[#FAFAFA] text-[#04111F] shadow-2xl">
+          <div className="flex h-[90dvh] w-full max-w-[1280px] flex-col overflow-hidden rounded-[18px] bg-[#FAFAFA] text-[#04111F] shadow-[0_20px_60px_rgba(4,17,31,0.12)]">
             {/* Dialog Header */}
             <div className="flex items-center justify-between gap-4 border-b border-[#E8EAED] bg-white px-4 py-3.5 sm:px-6">
               <strong className="truncate text-[14px] font-semibold">
@@ -480,7 +311,7 @@ export function ResponsiveShowcase({
             {/* Dialog Toolbar: Pages + Devices + Fit/Actual */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8EAED] bg-[#F0F1F3]/70 px-4 py-2.5 sm:px-6">
               <div className="flex flex-wrap items-center gap-1.5">
-                {pages.map((p) => (
+                {defaultPages.map((p) => (
                   <button
                     key={p.id}
                     type="button"
@@ -567,182 +398,6 @@ export function ResponsiveShowcase({
               >
                 {renderScreenContent(device, viewerActualSize)}
               </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ==================== INPUT / MANAGE SCROLLS MODAL ==================== */}
-      {managerOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Manage responsive long-scroll designs"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setManagerOpen(false);
-          }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#04111F]/80 p-3 backdrop-blur-sm sm:p-6"
-        >
-          <div className="flex max-h-[88dvh] w-full max-w-3xl flex-col overflow-hidden rounded-[18px] border border-[#E8EAED] bg-white text-[#04111F] shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#E8EAED] px-5 py-4 sm:px-6">
-              <div>
-                <h3 className="font-display text-[18px] font-semibold">
-                  Input KURO Responsive Scrolls
-                </h3>
-                <p className="mt-0.5 text-[13px] text-[#5B5F63]">
-                  Upload your Desktop, Tablet, and Mobile long-scroll exports for any page, or add new pages.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setManagerOpen(false)}
-                aria-label="Close scroll manager"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E8EAED] text-[#5B5F63] hover:bg-[#F0F1F3] hover:text-[#04111F] cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
-              {uploadError && (
-                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-[13px] text-red-700">
-                  {uploadError}
-                </div>
-              )}
-
-              {/* Add new page */}
-              <form
-                onSubmit={handleAddCustomPage}
-                className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E8EAED] bg-[#FAFAFA] p-3"
-              >
-                <input
-                  type="text"
-                  value={newPageName}
-                  onChange={(e) => setNewPageName(e.target.value)}
-                  placeholder="Add another page (e.g., Testimonials, FAQs, Map)..."
-                  className="min-w-[220px] flex-1 rounded-lg border border-[#E8EAED] bg-white px-3 py-2 text-[13px] text-[#04111F] placeholder:text-[#717880] focus:border-[#4513EB] focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#04111F] px-3.5 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#4513EB] cursor-pointer"
-                >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span>Add page</span>
-                </button>
-              </form>
-
-              {/* Per-page Desktop / Tablet / Mobile upload slots */}
-              <div className="space-y-4">
-                {pages.map((page) => {
-                  const isCustomPage = !defaultPages.some((d) => d.id === page.id);
-                  return (
-                    <div
-                      key={page.id}
-                      className="rounded-xl border border-[#E8EAED] bg-[#FAFAFA] p-4"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div>
-                          <h4 className="font-display text-[15px] font-semibold text-[#04111F]">
-                            {page.label}
-                          </h4>
-                          <p className="text-[12px] text-[#717880]">
-                            {page.path} · {page.description}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setActivePageId(page.id);
-                              setManagerOpen(false);
-                            }}
-                            className="rounded-lg border border-[#E8EAED] bg-white px-2.5 py-1 text-[12px] font-medium text-[#04111F] hover:border-[#4513EB] cursor-pointer"
-                          >
-                            Preview
-                          </button>
-                          {isCustomPage && (
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteCustomPage(page.id)}
-                              aria-label={`Remove ${page.label} page`}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#E8EAED] bg-white text-[#717880] hover:text-red-600 cursor-pointer"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-
-                      <div
-                        className={`mt-3 grid grid-cols-1 gap-2.5 ${
-                          DESKTOP_ONLY_PAGE_IDS.has(page.id) ? 'sm:grid-cols-1' : 'sm:grid-cols-3'
-                        }`}
-                      >
-                        {(DESKTOP_ONLY_PAGE_IDS.has(page.id)
-                          ? DEVICES.filter((d) => d.id === 'desktop')
-                          : DEVICES
-                        ).map((d) => {
-                          const hasImg = !!(page.scrolls?.[d.id] && page.scrolls[d.id]!.length > 0);
-                          return (
-                            <div
-                              key={d.id}
-                              className="flex items-center justify-between gap-2 rounded-lg border border-[#E8EAED] bg-white px-3 py-2"
-                            >
-                              <div className="flex items-center gap-2 text-[12px] font-medium text-[#04111F]">
-                                <DeviceIcon device={d.id} />
-                                <span>{d.label}</span>
-                              </div>
-                              <div className="flex items-center gap-1.5">
-                                <label className="cursor-pointer rounded-md bg-[#4513EB]/10 px-2.5 py-1 text-[11px] font-semibold text-[#4513EB] transition-colors hover:bg-[#4513EB] hover:text-white">
-                                  {hasImg ? 'Replace' : 'Upload'}
-                                  <input
-                                    type="file"
-                                    accept="image/*"
-                                    className="sr-only"
-                                    onChange={(e) => {
-                                      const file = e.target.files?.[0];
-                                      void handleUploadScroll(page.id, d.id, file);
-                                      e.target.value = '';
-                                    }}
-                                  />
-                                </label>
-                                {hasImg && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleRemoveScroll(page.id, d.id)}
-                                    title={`Clear ${d.label} scroll`}
-                                    className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[#717880] hover:bg-[#F0F1F3] hover:text-red-600 cursor-pointer"
-                                  >
-                                    <Trash2 className="h-3 w-3" />
-                                  </button>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E8EAED] bg-[#FAFAFA] px-5 py-3.5 sm:px-6">
-              <button
-                type="button"
-                onClick={() => void handleResetAll()}
-                className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#717880] hover:text-[#04111F] cursor-pointer"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Reset to defaults</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setManagerOpen(false)}
-                className="rounded-full bg-[#04111F] px-5 py-2 text-[13px] font-medium text-white hover:bg-[#4513EB] cursor-pointer"
-              >
-                Done
-              </button>
             </div>
           </div>
         </div>
