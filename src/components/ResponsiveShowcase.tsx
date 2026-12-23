@@ -254,15 +254,15 @@ export function ResponsiveShowcase({
     device === 'desktop'
       ? 'max-w-[960px] w-full'
       : device === 'tablet'
-        ? 'max-w-[540px] w-full'
+        ? 'max-w-[780px] w-full'
         : 'max-w-[290px] w-full';
 
   const frameRadiusClass =
     device === 'mobile'
-      ? 'rounded-[28px] border-[6px]'
+      ? 'rounded-[28px] border-[6px] border-[#04111F]'
       : device === 'tablet'
-        ? 'rounded-[20px] border-[5px]'
-        : 'rounded-[16px] border-[5px]';
+        ? 'rounded-[18px] border border-[#1E2936] px-2.5 pt-1.5 pb-1.5 sm:px-3 sm:pt-2 sm:pb-1.5'
+        : 'rounded-[16px] border-[5px] border-[#04111F]';
 
   const renderScreenContent = (targetDevice: ShowcaseDevice, actualSize = false) => {
     const src = activePage?.scrolls?.[targetDevice];
@@ -379,17 +379,28 @@ export function ResponsiveShowcase({
       {/* Responsive Frame Stage */}
       <div className="flex justify-center px-4 pb-5 sm:px-6">
         <div
-          className={`overflow-hidden border-[#04111F] bg-[#04111F] shadow-[0_18px_40px_0_rgba(4,17,31,0.12)] transition-[max-width] duration-200 ease-out ${frameWidthClass} ${frameRadiusClass}`}
+          className={`overflow-hidden bg-[#04111F] shadow-[0_18px_40px_0_rgba(4,17,31,0.12)] transition-[max-width] duration-200 ease-out ${frameWidthClass} ${frameRadiusClass}`}
         >
-          {/* Browser Chrome for Desktop & Tablet, Phone Notch for Mobile */}
-          {device === 'mobile' ? (
+          {/* Browser Chrome for Desktop, Camera Bezel for Landscape Tablet, Notch for Mobile */}
+          {device === 'mobile' && (
             <div
               aria-hidden="true"
               className="flex h-[18px] items-center justify-center bg-[#04111F]"
             >
               <span className="h-[5px] w-[44px] rounded-full bg-[#717880]/55" />
             </div>
-          ) : (
+          )}
+
+          {device === 'tablet' && (
+            <div
+              aria-hidden="true"
+              className="mb-1.5 flex items-center justify-center"
+            >
+              <span className="h-1 w-1 rounded-full bg-[#3A4756]" />
+            </div>
+          )}
+
+          {device === 'desktop' && (
             <div
               aria-hidden="true"
               className="flex h-[30px] items-center justify-between gap-3 border-b border-[#E8EAED] bg-[#FAFAFA] px-3 text-[10px] text-[#5B5F63]"
@@ -407,10 +418,23 @@ export function ResponsiveShowcase({
             ref={screenRef}
             tabIndex={0}
             aria-label={`${activePage?.label} ${device} scrollable preview`}
-            className="h-[440px] w-full overflow-x-hidden overflow-y-auto bg-white sm:h-[520px] [scrollbar-width:thin]"
+            className={`w-full overflow-x-hidden overflow-y-auto bg-white [scrollbar-width:thin] ${
+              device === 'tablet'
+                ? 'h-[360px] rounded-[10px] sm:h-[430px]'
+                : 'h-[440px] sm:h-[520px]'
+            }`}
           >
             {renderScreenContent(device, false)}
           </div>
+
+          {device === 'tablet' && (
+            <div
+              aria-hidden="true"
+              className="mt-1.5 flex items-center justify-center"
+            >
+              <span className="h-[2.5px] w-14 rounded-full bg-[#3A4756]/80" />
+            </div>
+          )}
         </div>
       </div>
 
