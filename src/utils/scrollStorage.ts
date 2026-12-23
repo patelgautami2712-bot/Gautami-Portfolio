@@ -8,7 +8,7 @@ export interface CustomPageEntry {
   scrolls: Partial<Record<ShowcaseDevice, string>>;
 }
 
-const DB_NAME = 'kuro_showcase_scrolls_v1';
+const DB_NAME = 'kuro_showcase_scrolls_v2';
 const STORE_NAME = 'scrolls';
 const CUSTOM_PAGES_KEY = 'custom_pages_list';
 

@@ -345,7 +345,9 @@ export const KURO_SHOWCASE_PAGES = [
     path: '/',
     description: 'Landing hero, brand philosophy, featured projects, craftsmanship, process, and enquiry.',
     scrolls: {
-      desktop: '/assets/kuro-home-scroll.png',
+      desktop: '/assets/aistudio/HOME_PAGE__DESKTOP___2__79c1c8d5.png',
+      tablet: '/assets/aistudio/HOME_PAGE__TABLET___2__95261e8d.png',
+      mobile: '/assets/aistudio/HOME_PAGE_MOBILE__2__876ee17b.png',
     },
   },
   {
@@ -353,42 +355,60 @@ export const KURO_SHOWCASE_PAGES = [
     label: 'About',
     path: '/about',
     description: 'Builder heritage, accountability principles, and client confidence story.',
-    scrolls: {},
+    scrolls: {
+      desktop: '/assets/aistudio/ABOUT_US__DESKTOP__228f9963.png',
+      tablet: '/assets/aistudio/ABOUT_US__TABLET__924484a0.png',
+      mobile: '/assets/aistudio/ABOUT_US__MOBILE___642a44ef.png',
+    },
   },
   {
     id: 'projects',
     label: 'Projects',
     path: '/projects',
     description: 'Filterable architectural portfolio grid and Melbourne project locations.',
-    scrolls: {},
+    scrolls: {
+      desktop: '/assets/aistudio/PROJECT__DESKTOP__62a29378.png',
+      tablet: '/assets/aistudio/PROJECT_TABLET__8d0aab1b.png',
+      mobile: '/assets/aistudio/PROJECT__MOBILE___215236c1.png',
+    },
   },
   {
     id: 'project-detail',
     label: 'Project Detail',
     path: '/projects/toorak-house',
     description: 'In-depth residence brief, materials palette, highlights, and enquiry prompt.',
-    scrolls: {},
+    scrolls: {
+      desktop: '/assets/aistudio/PROJECT_DETAIL__DESKTOP__1_8de9539a.png',
+      tablet: '/assets/aistudio/PROJECT_DETAIL__TABLET__cae2de4e.png',
+      mobile: '/assets/aistudio/PROJECT_DETAIL_MOBILE_ee4086c6.png',
+    },
   },
   {
     id: 'services',
     label: 'Services',
     path: '/services',
     description: 'Custom homes, renovations, extensions, and pre-contract capabilities.',
-    scrolls: {},
+    scrolls: {
+      desktop: '/assets/aistudio/SERVICES__DESKTOP__810c09c7.png',
+    },
   },
   {
     id: 'process',
     label: 'Process',
     path: '/process',
     description: 'Step-by-step client journey from consultation through handover.',
-    scrolls: {},
+    scrolls: {
+      desktop: '/assets/aistudio/PROCESS__DESKTOP__01b9447b.png',
+    },
   },
   {
     id: 'contact',
     label: 'Contact',
     path: '/contact',
     description: 'Enquiry form, consultation intake, and frequently asked questions.',
-    scrolls: {},
+    scrolls: {
+      desktop: '/assets/aistudio/CONTACT__DESKTOP__288c532d.png',
+    },
   },
 ];
 
