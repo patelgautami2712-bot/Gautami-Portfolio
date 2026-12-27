@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { type RoutePath } from './data/portfolio';
+import { getPageTitle } from './utils/analytics';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { Footer } from './components/Footer';
@@ -31,14 +32,21 @@ export default function App() {
   );
 
   useEffect(() => {
+    document.title = getPageTitle(currentPath);
+  }, [currentPath]);
+
+  useEffect(() => {
     const onPopState = () => {
-      setCurrentPath(normalizePath(window.location.pathname));
+      const nextPath = normalizePath(window.location.pathname);
+      document.title = getPageTitle(nextPath);
+      setCurrentPath(nextPath);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   const navigate = useCallback((path: RoutePath) => {
+    document.title = getPageTitle(path);
     if (window.location.pathname !== path) {
       window.history.pushState({}, '', path);
     }
